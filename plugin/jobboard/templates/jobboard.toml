@@ -1,0 +1,59 @@
+# Job Board settings. After editing: jobboard check, then jobboard refresh.
+
+title = "Job Board"
+cluster = "our cluster"            # shown under the title: "Snapshot taken ... on our cluster"
+scheduler = "slurm"                # lsf | slurm | pbs | none | file:jobs.json
+# user = "someone"                 # whose jobs to show; default: you
+claude = true                      # false hides the Claude Code parts (session list, "ask Claude" hints)
+
+# Per-user core limits, if your queues have them. Queues without a limit still show their cores in use.
+# [[queues]]
+# name = "normal"
+# core_limit = 256
+
+# Lines of work: the columns of the map and the colours of the cards. `match` puts an item whose folder
+# contains one of these words in this line when its registry file names none. "other" and "new" are added.
+[[lines]]
+id = "analysis"
+name = "Data analysis"
+match = ["analysis"]
+
+[[lines]]
+id = "methods"
+name = "Methods and code"
+match = ["code", "src"]
+
+# Projects: a batch of jobs you want followed, found by job-name prefix. Give each batch its own prefix.
+[[projects]]
+id = "scan"
+name = "Parameter scan"
+job_prefix = ["scan_"]
+folder = "~/work/scan"
+what = "One fit per grid point; finished when every point has a result."
+# session = "Parameter scan"       # the Claude Code session that runs it (shows its state on the card)
+
+  # Optional: one tile per fit folder, with its state, progress and result. See docs/fits.md.
+  [projects.fits]
+  glob = "runs/*"                  # fit folders, relative to the project folder
+  job = "scan_{name}"              # the job name of each fit ({name} = folder name, {parent}, {rel})
+  group = "{parent}"               # tiles are grouped in rows by this
+  label = "{name}"                 # the word on the tile
+  done = "DONE"                    # a file that exists once the fit has finished
+  # results = "SAMPLED"            # a file that exists once the work is done but results are still being written
+  log = "run.log"                  # its tail gives progress; its existence means the fit has started
+  # progress = 'iter (?P<done>\d+)/(?P<total>\d+).*?logL=(?P<value>[-0-9.eE+]+)'
+  # result_file = "result.json"    # JSON written at the end
+  # result_key = "logZ"            # the number shown on the tile (dots for nested keys)
+  # result_label = "log Z"
+  # show = ["logZ_err", "n_calls"] # more keys of the result file, shown in the details
+
+# Places work ends up in ("Ended up in" on the map): your code, papers, rules you follow.
+# [[products]]
+# id = "prod-pipeline"
+# title = "The analysis pipeline"
+
+# Report pages linked from a project card.
+# [[links]]
+# project = "scan"
+# title = "Scan results"
+# url = "https://example.org/report"

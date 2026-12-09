@@ -1,0 +1,9 @@
+{
+  "name": "jobboard",
+  "displayName": "Job Board",
+  "version": "0.1.0",
+  "description": "One page for your batch jobs, fits, tests and open decisions: Claude registers each test and each question it leaves you, and the board shows what is running, what waits for you and what led to what.",
+  "author": { "name": "jobboard-kit contributors" },
+  "license": "MIT",
+  "keywords": ["hpc", "slurm", "lsf", "pbs", "research", "dashboard", "lab-notebook"]
+}

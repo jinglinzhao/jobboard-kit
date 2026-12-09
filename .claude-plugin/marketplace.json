@@ -1,0 +1,12 @@
+{
+  "name": "jobboard-kit",
+  "description": "The Job Board plugin: a board of batch jobs, fits, tests and open decisions for research projects.",
+  "owner": { "name": "jobboard-kit contributors" },
+  "plugins": [
+    {
+      "name": "jobboard",
+      "source": "./plugin",
+      "description": "One page for your batch jobs, fits, tests and open decisions, kept up to date by Claude."
+    }
+  ]
+}

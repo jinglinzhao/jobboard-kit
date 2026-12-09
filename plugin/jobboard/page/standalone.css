@@ -1,0 +1,37 @@
+/* Job Board standalone: the design tokens the board page expects from the hosted runtime, light and dark. */
+:root {
+  color-scheme: light;
+  --color-fg: #1d1d1b; --color-fg-muted: #6b6a65; --color-bg: #ffffff; --color-panel: #faf9f6;
+  --color-border-line: #e3e1da; --color-ok: #2e8a5a; --color-warn: #c98a12; --color-bad: #c8453c;
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-xl: 36px; --cds-pad-lg: 16px;
+  --cds-radius: 10px; --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 18px;
+  --cds-font-size-title: 30px; --cds-font-weight-medium: 600; --cds-text-secondary: #6b6a65;
+  --cds-chart-muted: #a9a79f; --cds-chart-grid: #ecebe6; --cds-chart-axis: #8d8b84; --cds-chart-reference: #8d8b84;
+  --cds-surface-popover: #ffffff; --cds-shadow-popover: 0 6px 24px rgba(0, 0, 0, 0.12); --cds-border: #dddbd3;
+  --cds-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --cds-dur-slow: 240ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-fg: #ecebe6; --color-fg-muted: #a3a19a; --color-bg: #1b1b19; --color-panel: #232321;
+    --color-border-line: #3a3936; --color-ok: #4fb582; --color-warn: #e0a83a; --color-bad: #e2665d;
+    --cds-text-secondary: #a3a19a; --cds-chart-muted: #6f6d66; --cds-chart-grid: #2f2e2b; --cds-chart-axis: #8d8b84;
+    --cds-surface-popover: #2a2a27; --cds-shadow-popover: 0 6px 24px rgba(0, 0, 0, 0.5); --cds-border: #45443f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-fg: #ecebe6; --color-fg-muted: #a3a19a; --color-bg: #1b1b19; --color-panel: #232321;
+  --color-border-line: #3a3936; --color-ok: #4fb582; --color-warn: #e0a83a; --color-bad: #e2665d;
+  --cds-text-secondary: #a3a19a; --cds-chart-muted: #6f6d66; --cds-chart-grid: #2f2e2b; --cds-chart-axis: #8d8b84;
+  --cds-surface-popover: #2a2a27; --cds-shadow-popover: 0 6px 24px rgba(0, 0, 0, 0.5); --cds-border: #45443f;
+}
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+.jb-standalone { max-width: 1240px; margin: 0 auto; padding: 28px 16px 60px; }
+.dash-skeleton { color: transparent !important; background: linear-gradient(90deg, var(--color-panel), var(--color-border-line), var(--color-panel)); border-radius: 4px; min-height: 1em; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); padding: 3px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
+.jb-chart svg text { fill: var(--color-fg-muted); font-size: 11px; }
+.jb-chart .grid line { stroke: var(--cds-chart-grid); }
+.jb-chart .grid path, .jb-chart .domain { stroke: var(--cds-chart-axis); }

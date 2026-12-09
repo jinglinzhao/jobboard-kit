@@ -1,0 +1,2084 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* Layout: one column of sections; summary (sentence, queue meters, projects) above the fit map, charts and tables. */
+.jb { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.jb-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.jb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.jb-lede { margin: 0; max-width: 72ch; font-size: var(--cds-font-size-body); line-height: 1.55; }
+.jb-lede b, .jb-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.jb-stamp, .jb-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; max-width: 78ch; line-height: 1.5; }
+.jb-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.jb-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.jb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+
+/* queue meters */
+.jb-queues { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--cds-gap-md); min-height: 84px; }
+.jb-q { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.jb-q-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.jb-q-name { font-weight: var(--cds-font-weight-medium); }
+.jb-meter { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--cds-chart-muted) 40%, transparent); overflow: hidden; }
+.jb-meter > span { display: block; height: 100%; border-radius: 5px; }
+.jb-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+
+/* project cards */
+.jb-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
+.jb-p { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.jb-p h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.jb-chip { align-self: flex-start; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); }
+.jb-chip[data-live="true"] { color: var(--color-fg); border-color: var(--color-ok); }
+.jb-what { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
+.jb-stack { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--cds-chart-muted) 30%, transparent); }
+.jb-stack > span { display: block; height: 100%; }
+.jb-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--cds-font-size-caption); }
+.jb-counts i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; }
+.jb-links { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); }
+.jb-links a { color: var(--color-fg); text-decoration: underline; text-underline-offset: 2px; }
+.jb-path { display: flex; gap: var(--cds-gap-xs); align-items: center; min-width: 0; }
+.jb-path code { font-size: 11px; color: var(--color-fg-muted); overflow-wrap: anywhere; user-select: all; }
+.jb-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; white-space: nowrap; }
+.jb-btn:hover { border-color: var(--color-fg-muted); }
+.jb-btn:focus-visible, .jb-tab:focus-visible, .jb-tile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+
+/* fit map */
+.jb-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+.jb-tab { font: inherit; font-size: var(--cds-font-size-caption); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg-muted); cursor: pointer; }
+.jb-tab[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.jb-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.jb-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.jb-sw { display: inline-block; width: 14px; height: 12px; border-radius: 3px; border: 1px solid transparent; }
+.jb-fitcounts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); min-height: 18px; }
+.jb-mapwrap { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
+.jb-row { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; }
+.jb-rowlab { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding-top: 11px; font-variant-numeric: tabular-nums; }
+.jb-tiles { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.jb-gap { width: 8px; height: 30px; border-left: 1px dashed var(--color-border-line); margin-left: 4px; }
+.jb-tile { position: relative; min-width: 46px; height: 38px; padding: 2px 7px 5px; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); font: inherit; font-size: 12px; line-height: 1.15; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; cursor: pointer; overflow: hidden; }
+.jb-tile .lab { font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.jb-tile .sub { font-size: 10px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jb-tile .bar { position: absolute; left: 0; bottom: 0; height: 3px; }
+.jb-tile[aria-pressed="true"] { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.jb-tip { position: absolute; z-index: 7; pointer-events: none; max-width: min(340px, 92%); background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.45; }
+.jb-tip strong { display: block; font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.jb-tip .k { color: var(--cds-text-secondary); }
+.jb-detail { min-height: 0; }
+.jb-dl { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 3px 16px; margin: 0; font-size: var(--cds-font-size-caption); }
+.jb-dl dt { color: var(--color-fg-muted); }
+.jb-dl dd { margin: 0; min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.jb-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; margin-bottom: var(--cds-gap-sm); }
+.jb-detail-head h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+
+/* charts */
+.jb-chart { position: relative; min-height: 200px; }
+.jb-chart svg { display: block; width: 100%; overflow: visible; }
+.jb-chart .tick text, .jb-chart .lbl { fill: var(--cds-text-secondary); font-size: 11px; font-family: var(--font-anthropic-sans); }
+.jb-chart .domain, .jb-chart .tick line { stroke: var(--cds-chart-axis); }
+.jb-chart .grid line { stroke: var(--cds-chart-grid); }
+.jb-chart .grid .domain { display: none; }
+
+/* tables */
+.jb-tablewrap { overflow: auto; max-height: 460px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.jb-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.jb-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
+.jb-table td { padding: 5px 10px; border-bottom: 1px solid color-mix(in srgb, var(--color-border-line) 60%, transparent); white-space: nowrap; }
+.jb-table td.num, .jb-table th.num { text-align: right; }
+.jb-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--color-border-line); }
+.jb-filter { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; font-size: var(--cds-font-size-caption); }
+.jb-foot summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.jb-foot p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); max-width: 78ch; line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) { .jb-tile { transition: transform var(--cds-dur-slow) var(--cds-ease-out); } .jb-tile:hover { transform: translateY(-1px); } }
+
+/* work board: one column per status; a card per test, fit batch, code change, decision or discussion, tinted by its line of work */
+.jb-tbbar { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; min-height: 28px; }
+.jb-tbgroup { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.jb-tbchip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--cds-font-size-caption); padding: 2px 9px 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+.jb-tbchip[aria-pressed="true"] { border-color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, var(--color-bg)); }
+.jb-tbchip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.jb-tbchip b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+.jb-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); align-items: start; min-height: 160px; }
+.jb-bcol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.jb-bhead { display: flex; align-items: center; gap: 7px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding-bottom: 5px; border-bottom: 2px solid var(--bcol); }
+.jb-bhead i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--bcol); }
+.jb-bhead b { margin-left: auto; font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+.jb-bsub { margin: 0 0 2px; font-size: 11px; line-height: 1.35; color: var(--color-fg-muted); }
+.jb-bcard { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; box-sizing: border-box; margin: 0; padding: 7px 9px 8px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--lane) 25%, var(--color-border-line)); background: color-mix(in srgb, var(--lane) 10%, var(--color-bg)); color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.jb-bcard::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--lane); }
+.jb-bcard .k { font-size: 10.5px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jb-bcard .t { font-size: 12.5px; line-height: 1.3; font-weight: var(--cds-font-weight-medium); }
+.jb-bcard .m { font-size: 11px; line-height: 1.35; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.jb-bcard[data-board="done"] .t { font-weight: 400; }
+.jb-bcard[data-board="stopped"] .t { font-weight: 400; color: var(--color-fg-muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--color-fg-muted) 70%, transparent); }
+.jb-bcard:hover { border-color: color-mix(in srgb, var(--lane) 55%, var(--color-border-line)); }
+.jb-bcard[aria-pressed="true"] { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.jb-bcard:focus-visible, .jb-tbchip:focus-visible, .jb-bmore:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.jb-bprog { display: flex; height: 4px; margin-top: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--cds-chart-muted) 45%, transparent); }
+.jb-bprog > span { display: block; height: 100%; }
+.jb-bmore { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: none; border: 1px dashed var(--color-border-line); border-radius: 8px; padding: 5px 8px; cursor: pointer; text-align: left; }
+.jb-bmore:hover { color: var(--color-fg); border-color: var(--color-fg-muted); }
+.jb-board { position: relative; }
+.jb-bwrap { position: relative; }
+.jb-barch { position: absolute; top: 4px; right: 4px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg-muted); cursor: pointer; opacity: 0; }
+.jb-barch svg { width: 13px; height: 13px; }
+.jb-bwrap:hover .jb-barch, .jb-barch:focus-visible, .jb-bwrap:focus-within .jb-barch { opacity: 1; }
+.jb-barch:hover { color: var(--color-fg); border-color: var(--color-fg-muted); }
+.jb-barch:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+@media (hover: none) { .jb-barch { opacity: 0.8; } }
+.jb-barchived { grid-column: 1 / -1; border-top: 1px dashed var(--color-border-line); padding-top: 6px; }
+.jb-barchived > summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); width: max-content; max-width: 100%; }
+.jb-barchived > summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.jb-barchlist { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.jb-barchitem { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 3px 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); border-left: 4px solid var(--lane); font-size: 11.5px; color: var(--color-fg-muted); }
+.jb-barchitem span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32ch; }
+.jb-barchitem .jb-btn { padding: 0 7px; }
+.jb-bempty { margin: 0; padding: 4px 2px; font-size: 11px; color: var(--color-fg-muted); }
+.jb-h3 { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.jb-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.jb-chipbtn { display: inline-flex; align-items: center; gap: 6px; white-space: normal; text-align: left; }
+.jb-stline { display: inline-flex; align-items: center; gap: 6px; }
+.jb-rwrap { display: flex; flex-direction: column; gap: 4px; max-width: 100%; overflow-x: auto; }
+.jb-rtable { width: auto; border: 1px solid var(--color-border-line); border-radius: 6px; }
+.jb-rtable th { position: static; }
+.jb-rtable thead th { white-space: normal; min-width: 88px; vertical-align: bottom; }
+.jb-rtable tbody th { font-weight: var(--cds-font-weight-medium); text-align: left; padding: 5px 10px; border-bottom: 1px solid color-mix(in srgb, var(--color-border-line) 60%, transparent); white-space: nowrap; background: var(--color-panel); }
+.jb-rtable td { vertical-align: top; }
+.jb-rtable .v { display: block; line-height: 1.5; }
+.jb-rtable .v b { font-weight: var(--cds-font-weight-medium); }
+.jb-rtable .q { color: var(--color-fg-muted); }
+
+/* the map: time runs down, lines of work are tinted columns, the right column is where the work ended up */
+.jb-tmscroll { overflow: auto; max-height: 80vh; overscroll-behavior: contain; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
+.jb-tm { position: relative; min-height: 320px; }
+.jb-tm svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+.jb-tmlane { position: absolute; top: 0; height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jb-tmlane i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.jb-tmlane span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.jb-tmcol { position: absolute; top: 4px; bottom: 4px; border-radius: 8px; }
+.jb-tmcol.dim { opacity: 0.35; }
+.jb-tmdate { position: absolute; left: 0; padding: 6px 8px 0; font-size: 11px; color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; box-sizing: border-box; border-top: 1px solid color-mix(in srgb, var(--color-border-line) 50%, transparent); }
+.jb-tmnode { position: absolute; display: flex; align-items: center; gap: 7px; padding: 0 4px 0 0; margin: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; z-index: 2; box-sizing: border-box; }
+.jb-tmnode .dot { flex: none; box-sizing: border-box; border: 2px solid transparent; }
+.jb-tmnode .lab { min-width: 0; display: flex; flex-direction: column; line-height: 1.22; text-shadow: 0 0 2px var(--color-panel), 0 0 4px var(--color-panel), 0 0 6px var(--color-panel); }
+.jb-tmnode .t { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jb-tmnode .m { font-size: 10.5px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.jb-tmnode[data-board="waiting"] .t, .jb-tmnode[data-board="running"] .t, .jb-tmnode[data-board="adopted"] .t { font-weight: var(--cds-font-weight-medium); }
+.jb-tmnode[data-board="done"] .t, .jb-tmnode[data-board="stopped"] .t { color: var(--color-fg-muted); }
+.jb-tmnode[data-board="stopped"] .t { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--color-fg-muted) 60%, transparent); }
+.jb-tmnode[aria-pressed="true"] .dot { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.jb-tmbadge { position: absolute; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; border: 1.5px solid var(--color-panel); font-size: 9.5px; line-height: 12px; text-align: center; color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; pointer-events: none; }
+.jb-tmnode:focus-visible, .jb-tmprod:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.jb-tmprod { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; border: 1px solid var(--color-border-line); border-left-width: 5px; border-radius: 10px; background: var(--color-bg); color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; z-index: 2; }
+.jb-tmprod .t { font-size: 12.5px; font-weight: var(--cds-font-weight-medium); line-height: 1.25; }
+.jb-tmprod .m { font-size: 10.5px; color: var(--color-fg-muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.jb-tmprod[aria-pressed="true"] { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.jb-tmnode.dim, .jb-tmprod.dim { opacity: 0.2; }
+.jb-tmedge, .jb-tmflow { fill: none; stroke-linecap: round; }
+.jb-tmedge.same { opacity: 0.5; }
+.jb-tmedge.cross, .jb-tmflow { opacity: 0; }
+.jb-tmedge.on, .jb-tmflow.on { opacity: 0.9; }
+.jb-tmedge.same.dim { opacity: 0.07; }
+/* foldable views */
+.jb-fold { margin-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
+.jb-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; padding: 10px 0 8px; border-radius: 6px; }
+.jb-fold > summary::-webkit-details-marker { display: none; }
+.jb-fold > summary::before { content: ''; flex: none; align-self: center; width: 7px; height: 7px; margin: 0 4px 0 2px; border-right: 2px solid var(--color-fg-muted); border-bottom: 2px solid var(--color-fg-muted); transform: rotate(-45deg); transition: transform 160ms var(--cds-ease-out); }
+.jb-fold[open] > summary::before { transform: rotate(45deg); }
+.jb-fold > summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.jb-foldt { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.jb-folds { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+/* map: how to read it, finder, sticky column titles, pinned details */
+.jb-howto { margin: 0 0 10px; padding-left: 20px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.55; }
+.jb-howto b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.jb-tmtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 8px; }
+.jb-tmfind { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.jb-tmfind select { max-width: min(340px, 72vw); font: inherit; font-size: var(--cds-font-size-caption); padding: 3px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
+.jb-keybadge { display: inline-block; box-sizing: border-box; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; border: 1.5px solid var(--color-warn); background: color-mix(in srgb, var(--color-warn) 30%, var(--color-panel)); color: var(--color-fg); font-size: 9.5px; line-height: 12px; text-align: center; font-style: normal; font-weight: var(--cds-font-weight-medium); }
+.jb-tmhead { position: sticky; top: 0; height: 34px; margin-bottom: -34px; z-index: 4; background: color-mix(in srgb, var(--color-panel) 94%, transparent); border-bottom: 1px solid var(--color-border-line); }
+button.jb-tmlane { border: 0; background: none; font-family: inherit; cursor: pointer; text-align: left; border-radius: 6px; }
+button.jb-tmlane:hover span, button.jb-tmlane[aria-pressed="true"] span { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.jb-tmdate.alt { background: color-mix(in srgb, var(--color-fg) 3%, transparent); }
+.jb-pin { position: absolute; z-index: 6; width: min(440px, calc(100% - 8px)); max-height: 460px; overflow: auto; box-sizing: border-box; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); }
+.jb-pin > .jb-card { border: 0; background: none; padding: 12px 14px; }
+/* C. timeline */
+.jb-tlbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.jb-tlscroll { overflow: auto; max-height: 80vh; overscroll-behavior: contain; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
+.jb-tl { position: relative; min-width: 560px; }
+.jb-tlrow, .jb-tlaxis, .jb-tlgrp { display: grid; grid-template-columns: minmax(150px, 34%) 1fr; align-items: center; }
+.jb-tlaxis { position: sticky; top: 0; z-index: 3; height: 26px; background: color-mix(in srgb, var(--color-panel) 94%, transparent); border-bottom: 1px solid var(--color-border-line); font-size: 11px; color: var(--cds-text-secondary); }
+.jb-tlaxis > span:first-child { padding-left: 10px; }
+.jb-tltrack { position: relative; height: 100%; margin-right: 10px; }
+.jb-tltick { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--color-border-line) 55%, transparent); }
+.jb-tlaxis .jb-tltick { background: none; }
+.jb-tlaxis .jb-tltick span { position: absolute; top: 6px; left: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jb-tltoday { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--color-bad); z-index: 1; }
+.jb-tlaxis .jb-tltoday span { position: absolute; top: 6px; right: 4px; color: var(--color-bad); white-space: nowrap; }
+.jb-tlgrp { height: 28px; margin-top: 4px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); background: color-mix(in srgb, var(--lane) 10%, transparent); border-top: 1px solid color-mix(in srgb, var(--lane) 35%, var(--color-border-line)); }
+.jb-tlgrp > span { display: flex; align-items: center; gap: 7px; padding-left: 10px; white-space: nowrap; }
+.jb-tlgrp i { width: 10px; height: 10px; border-radius: 3px; background: var(--lane); flex: none; }
+.jb-tlgrp em { font-style: normal; font-weight: 400; color: var(--color-fg-muted); }
+.jb-tlrow { width: 100%; height: 22px; margin: 0; padding: 0; border: 0; background: none; color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; }
+.jb-tlrow:hover, .jb-tlrow:focus-visible { background: color-mix(in srgb, var(--color-fg) 5%, transparent); outline: none; }
+.jb-tlrow[aria-pressed="true"] { background: color-mix(in srgb, var(--color-fg) 9%, transparent); }
+.jb-tlrow .lab { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 10px; font-size: 12px; }
+.jb-tlrow.sub .lab { padding-left: 26px; font-size: 11.5px; color: var(--color-fg-muted); }
+.jb-tlrow .lab span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jb-tlrow .lab .dot { flex: none; box-sizing: border-box; width: 9px; height: 9px; border: 2px solid transparent; }
+.jb-tlb { position: absolute; top: 6px; height: 10px; min-width: 4px; border-radius: 5px; z-index: 2; }
+.jb-tlrow.sub .jb-tlb { top: 8px; height: 6px; border-radius: 3px; }
+.jb-tlb.open::after { content: ''; position: absolute; right: -5px; top: 50%; transform: translateY(-50%); border: 4px solid transparent; border-left-color: currentColor; }
+.jb-tlrow[data-board="stopped"] .jb-tlb { opacity: 0.55; }
+/* D. threads */
+.jb-thgroup { margin: 8px 0; border: 1px solid color-mix(in srgb, var(--lane) 30%, var(--color-border-line)); border-left: 4px solid var(--lane); border-radius: 8px; background: color-mix(in srgb, var(--lane) 5%, var(--color-bg)); }
+.jb-thgroup > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 8px 12px; font-weight: var(--cds-font-weight-medium); }
+.jb-thgroup > summary::-webkit-details-marker, .jb-thitem > summary::-webkit-details-marker { display: none; }
+.jb-thgroup > summary em { font-style: normal; font-weight: 400; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.jb-thlist { list-style: none; margin: 0; padding: 0 8px 8px; }
+.jb-thlist .jb-thlist { padding: 2px 0 4px 22px; border-left: 2px solid color-mix(in srgb, var(--lane) 30%, transparent); margin-left: 10px; }
+.jb-thitem > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 14px 1fr; gap: 0 8px; padding: 5px 6px; border-radius: 6px; }
+.jb-thitem > summary:hover { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+.jb-thitem > summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 0; }
+.jb-thitem > summary .dot { box-sizing: border-box; width: 11px; height: 11px; border: 2px solid transparent; margin-top: 4px; }
+.jb-thitem > summary .t { font-size: 13px; line-height: 1.35; }
+.jb-thitem[data-board="waiting"] > summary .t, .jb-thitem[data-board="running"] > summary .t { font-weight: var(--cds-font-weight-medium); }
+.jb-thitem[data-board="stopped"] > summary .t { color: var(--color-fg-muted); text-decoration: line-through; }
+.jb-thitem.ctx > summary .t { color: var(--color-fg-muted); }
+.jb-thitem > summary .m { grid-column: 2; font-size: 11px; color: var(--color-fg-muted); line-height: 1.35; }
+.jb-thitem > summary .m b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.jb-thbody { margin: 2px 6px 8px 28px; }
+.jb-thbody .jb-dl { margin-bottom: 6px; }
+.jb-thmore { margin: 4px 0 0 6px; }
+@keyframes jb-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse, currentColor) 55%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+@media (prefers-reduced-motion: no-preference) {
+  .jb-tmnode[data-board="running"] .dot { animation: jb-pulse 1.8s ease-out infinite; }
+  .jb-tmnode, .jb-tmprod, .jb-tmedge, .jb-tmflow, .jb-tmcol { transition: opacity 160ms var(--cds-ease-out); }
+}
+.jb-shapes { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.jb-shape { display: inline-flex; align-items: center; gap: 6px; }
+.jb-shape .dot { display: inline-block; box-sizing: border-box; border: 2px solid transparent; width: 11px; height: 11px; }
+.jb-shapes .gap { width: 10px; }
+</style>
+
+<div class="jb">
+  <header class="jb-head" id="top">
+    <h1 class="jb-title" id="jb-title">Job Board</h1>
+    <p class="jb-lede" id="takeaway"><b data-draw="num" data-source="totals" data-field="running" data-row="0" class="dash-skeleton">—</b> jobs are running on <b data-draw="num" data-source="totals" data-field="cores" data-row="0" class="dash-skeleton">—</b> cores and <b data-draw="num" data-source="totals" data-field="waiting" data-row="0" class="dash-skeleton">—</b> are waiting. Of the <b data-draw="num" data-source="fit_all" data-field="total" data-row="0" class="dash-skeleton">—</b> fits on the board, <b data-draw="num" data-source="fit_all" data-field="finished" data-row="0" class="dash-skeleton">—</b> have finished and <b data-draw="num" data-source="fit_all" data-field="running" data-row="0" class="dash-skeleton">—</b> are running.</p>
+    <p class="jb-stamp">Snapshot taken <span data-draw="stamp">—</span> on <span id="jb-cluster">the cluster</span>. <span id="jb-refresh">Run jobboard collect to refresh it.</span></p>
+  </header>
+
+  <section class="jb-sec" id="queues">
+    <h2 class="jb-h2">Cores in use per queue</h2>
+    <div class="jb-queues" data-draw="queues" data-source="queues"></div>
+    <p class="jb-note">Limits are the per-user core limits set in jobboard.toml; a queue without one shows its cores in use only.</p>
+  </section>
+
+  <section class="jb-sec" id="projects">
+    <h2 class="jb-h2">Tests and projects</h2>
+    <div class="jb-projects" data-draw="projects" data-source="projects links sessions fit_counts"></div>
+  </section>
+
+  <section class="jb-sec" id="testmap-sec">
+    <h2 class="jb-h2">Work and discussions: what is open, what is done</h2>
+    <p class="jb-lede" id="tbsummary" data-draw="tbsummary" data-source="tests fit_counts"></p>
+    <div class="jb-tbbar" id="tbfilters" data-draw="tbfilters" data-source="tests"></div>
+    <p class="jb-note">The filters act on all four views below. Click a view's title to fold it away or open it again.</p>
+
+    <details class="jb-fold" id="fold-board" data-fold="board" open>
+      <summary><span class="jb-foldt">A. Board</span><span class="jb-folds">every item in one of five columns, by where it stands now</span></summary>
+      <div class="jb-board" id="board" data-draw="board" data-source="tests fit_counts fits"></div>
+      <p class="jb-note">Every test, batch of fits, code change, decision and discussion in the registry sits in one column; the colour of a card is its line of work. Point at a card for a summary, click it for its full record beside it. The box at a card's corner archives it: it leaves the column and waits in the Archived row under the board, and comes back by itself if it moves to another column. Archiving is remembered in this browser only.</p>
+    </details>
+
+    <details class="jb-fold" id="fold-map" data-fold="map" open>
+      <summary><span class="jb-foldt">B. Map</span><span class="jb-folds">what led to what, and where it ended up</span></summary>
+      <ol class="jb-howto">
+        <li><b>Read down:</b> time runs from top to bottom, one tinted column per line of work.</li>
+        <li><b>Point at a dot:</b> its history lights up: the work it built on, the work built on it and the box on the right where it ended up.</li>
+        <li><b>Click a dot or a box:</b> its full details open right beside it. Click a name in them to walk along the history. Click a column title to focus that line of work.</li>
+      </ol>
+      <div class="jb-tmtools">
+        <label class="jb-tmfind">Find <select id="tmfind" data-draw="tmfind" data-source="tests"></select></label>
+        <div class="jb-shapes" aria-label="Key">
+          <span class="jb-shape"><i class="dot" data-st="waiting"></i>Waiting for you</span>
+          <span class="jb-shape"><i class="dot" data-st="running"></i>Ongoing (filled share: fits finished)</span>
+          <span class="jb-shape"><i class="dot" data-st="adopted"></i>Adopted</span>
+          <span class="jb-shape"><i class="dot" data-st="done"></i>Not adopted</span>
+          <span class="jb-shape"><i class="dot" data-st="stopped"></i>Stopped</span>
+          <span class="gap"></span>
+          <span class="jb-shape"><i class="dot" data-st="done" data-shape="test"></i>Test or fits</span>
+          <span class="jb-shape"><i class="dot" data-st="done" data-shape="code"></i>Code change</span>
+          <span class="jb-shape"><i class="dot" data-st="done" data-shape="decision"></i>Decision</span>
+          <span class="jb-shape"><i class="dot" data-st="done" data-shape="discussion"></i>Discussion</span>
+          <span class="jb-shape"><i class="jb-keybadge">3</i>Discussions about it (amber: one waits for you)</span>
+        </div>
+      </div>
+      <div class="jb-tmscroll"><div class="jb-tm" id="testmap" data-draw="testmap" data-source="tests fit_counts fits"></div></div>
+    </details>
+
+    <details class="jb-fold" id="fold-tl" data-fold="tl">
+      <summary><span class="jb-foldt">C. Timeline</span><span class="jb-folds">one bar per test or discussion, from start to end; open ones reach today</span></summary>
+      <div class="jb-tlwrap" id="worktl" data-draw="worktl" data-source="tests fit_counts fits"></div>
+    </details>
+
+    <details class="jb-fold" id="fold-th" data-fold="th">
+      <summary><span class="jb-foldt">D. Threads</span><span class="jb-folds">each line of work as a list, discussions under the test they are about</span></summary>
+      <div class="jb-threads" id="threads" data-draw="threads" data-source="tests fit_counts"></div>
+    </details>
+  </section>
+
+  <section class="jb-sec" id="fits">
+    <h2 class="jb-h2">Every fit, one tile each</h2>
+    <div class="jb-tabs" role="group" aria-label="Project shown" id="fittabs" data-draw="fittabs" data-source="fits"></div>
+    <div class="jb-fitcounts" data-draw="fitcounts" data-source="fit_counts"></div>
+    <div class="jb-legend" id="fit-legend">
+      <span><i class="jb-sw" data-state="finished"></i>Finished (number: its result)</span>
+      <span><i class="jb-sw" data-state="results"></i>Results being written</span>
+      <span><i class="jb-sw" data-state="running"></i>Running (bar: progress; number: share done, or hours so far)</span>
+      <span><i class="jb-sw" data-state="waiting"></i>Waiting or not submitted</span>
+      <span><i class="jb-sw" data-state="stopped"></i>Stopped without result</span>
+    </div>
+    <div class="jb-mapwrap" id="fitmap" data-draw="fitmap" data-source="fits"></div>
+    <p class="jb-note" id="fit-hint">Point at a tile for its job, host, progress and result. Click a tile to keep its details open beside it, with the folder of its results.</p>
+  </section>
+
+  <section class="jb-sec" id="timeline">
+    <h2 class="jb-h2">Fits over time</h2>
+    <div class="jb-legend" id="tl-legend">
+      <span><i class="jb-sw" data-state="finished"></i>Finished</span>
+      <span><i class="jb-sw" data-state="running"></i>Running</span>
+      <span><i class="jb-sw" data-state="waiting"></i>Waiting</span>
+    </div>
+    <div class="jb-chart" id="tlchart" data-draw="timeline" data-source="timeline"></div>
+    <p class="jb-note">From the times the board first saw each fit waiting, running and finished (kept in out/fit_times.json), so it starts on the day the board was set up.</p>
+  </section>
+
+  <section class="jb-sec" id="jobs">
+    <h2 class="jb-h2">All cluster jobs</h2>
+    <div class="jb-filter">
+      <label for="jobproj">Show</label>
+      <select class="dash-select" id="jobproj" aria-label="Project">
+        <option value="">All projects</option>
+        <option value="other">Other jobs</option>
+      </select>
+      <label for="jobstate">State</label>
+      <select class="dash-select" id="jobstate" aria-label="State">
+        <option value="">Running and waiting</option>
+        <option value="running">Running</option>
+        <option value="waiting">Waiting</option>
+      </select>
+    </div>
+    <div class="jb-tablewrap">
+      <table class="jb-table" id="jobtable" data-source="jobs" data-row-key="job_id">
+        <thead><tr>
+          <th data-field="job_id">Job</th>
+          <th data-field="name">Name</th>
+          <th data-field="state">State</th>
+          <th data-field="queue">Queue</th>
+          <th data-field="host">Host</th>
+          <th data-field="slots" class="num">Cores</th>
+          <th data-field="hours_running" class="num">Running (h)</th>
+          <th data-field="hours_waiting" class="num">Waited (h)</th>
+        </tr></thead>
+        <tbody data-draw="jobrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="jb-sec" id="sessions" hidden>
+    <h2 class="jb-h2">Claude sessions</h2>
+    <p class="jb-note">The sessions in the Code tab on this machine, newest first. Side chats are left out. "Open in the app" means the app holds the session's process now.</p>
+    <div class="jb-tablewrap">
+      <table class="jb-table" id="sessiontable" data-source="sessions" data-row-key="session">
+        <thead><tr>
+          <th data-field="session">Session</th>
+          <th data-field="state">State</th>
+          <th data-field="open_in_app">Open in the app</th>
+          <th data-field="last_activity">Last activity</th>
+          <th data-field="projects">Tests on this board</th>
+        </tr></thead>
+        <tbody data-draw="sessionrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="jb-foot" id="howmade">
+    <summary>How this board is made</summary>
+    <p>The jobboard script reads one job listing from the scheduler, the fit folders named in jobboard.toml (marker files, the tail of each fit's log, its result file) and the registry: one small JSON file per test, production run, code change, decision or discussion. It writes one snapshot file that this page draws. It only reads: it never submits, stops or changes a job.</p>
+    <p>Each registry item says what it asks, what it built on and where it ended up (code in use, a rule, a result, only a lesson, or not used). A batch of running jobs that no item describes shows up by itself as a "New jobs" card, so new work is never missing from the board, only undescribed until someone adds its item. With the Claude Code plugin, Claude writes these items as it submits jobs and whenever it leaves you a decision.</p>
+  </details>
+</div>
+
+<script>
+(function () {
+  // what this board is: written by `jobboard page` from jobboard.toml
+  const JB = /*JB_CONFIG*/{"title": "Job Board", "cluster": "the cluster", "scheduler": "LSF", "claude": true, "lines": [["other", "Other work"], ["new", "New, not described yet"]], "projects": []}/*JB_CONFIG_END*/;
+  window.JB = JB;
+  document.title = JB.title;
+  { const t = document.getElementById('jb-title'); if (t) t.textContent = JB.title; }
+  { const c = document.getElementById('jb-cluster'); if (c) c.textContent = JB.cluster; }
+  { const r = document.getElementById('jb-refresh'); if (r) r.textContent = JB.claude ? 'Ask Claude to refresh the board, or run jobboard collect.' : 'Run jobboard collect to refresh it.'; }
+  { const sec = document.getElementById('sessions'); if (sec) sec.hidden = !JB.claude; }
+  { const sel = document.getElementById('jobproj'); if (sel) { const other = sel.querySelector('option[value="other"]'); for (const [id, name] of JB.projects) { const o = document.createElement('option'); o.value = id; o.textContent = name; sel.insertBefore(o, other); } } }
+  dash.loader('jobs', {description: 'Takes the list of batch jobs out of the snapshot file.', fn: ({answer}) => ({data: answer.jobs || [], meta: answer.meta})});
+  dash.loader('fits', {description: 'Takes the list of test fits out of the snapshot file.', fn: ({answer}) => ({data: answer.fits || [], meta: answer.meta})});
+  dash.loader('timeline', {description: 'Takes the fit timeline out of the snapshot file.', fn: ({answer}) => ({data: answer.timeline || [], meta: answer.meta})});
+  dash.loader('projects', {description: 'Takes the list of projects out of the snapshot file.', fn: ({answer}) => ({data: answer.projects || [], meta: answer.meta})});
+  dash.loader('queues', {description: 'Takes the per-queue core counts out of the snapshot file.', fn: ({answer}) => ({data: answer.queues || [], meta: answer.meta})});
+  dash.loader('links', {description: 'Takes the report links out of the snapshot file.', fn: ({answer}) => ({data: answer.links || [], meta: answer.meta})});
+  dash.loader('sessions', {description: 'Takes the Claude Code session list out of the snapshot file.', fn: ({answer}) => ({data: answer.sessions || [], meta: answer.meta})});
+  dash.loader('tests', {description: 'Takes the registry of tests and discussions out of the snapshot file.', fn: ({answer}) => ({data: answer.tests || [], meta: answer.meta})});
+
+  dash.calc('totals', {
+    inputs: ['jobs'], title: 'Jobs on the cluster',
+    description: 'Running and waiting jobs over all projects, and the cores held by the running ones.',
+    fn: (jobs) => [{
+      running: jobs.filter((j) => j.state === 'running').length,
+      waiting: jobs.filter((j) => j.state === 'waiting').length,
+      cores: jobs.reduce((s, j) => s + (j.state === 'running' ? (j.slots || 0) : 0), 0)
+    }]
+  });
+  dash.calc('fit_counts', {
+    inputs: ['fits'], title: 'Fits by stage',
+    description: 'The fits of each project counted by stage: finished, results being written, running, waiting, stopped.',
+    fn: (fits) => {
+      const out = {};
+      for (const f of fits) {
+        const o = out[f.project] || (out[f.project] = {project: f.project, total: 0, finished: 0, results: 0, running: 0, waiting: 0, stopped: 0});
+        o.total += 1;
+        if (f.state === 'finished') o.finished += 1;
+        else if (f.state === 'results') o.results += 1;
+        else if (f.state === 'running') o.running += 1;
+        else if (f.state === 'stopped') o.stopped += 1;
+        else o.waiting += 1;
+      }
+      return Object.values(out);
+    }
+  });
+  dash.calc('fit_all', {
+    inputs: ['fits'], title: 'All fits',
+    description: 'The fits of all projects together: total, finished, running (with those writing results).',
+    fn: (fits) => [{total: fits.length, finished: fits.filter((f) => f.state === 'finished').length,
+      running: fits.filter((f) => f.state === 'running' || f.state === 'results').length}]
+  });
+
+  // ---------- shared helpers (on window: every drawing uses them)
+  const C = () => dash.colors;
+  const STATE_COLOR = {
+    finished: () => 'var(--color-ok)',
+    results: () => C()[4] || C()[1],
+    running: () => C()[0],
+    waiting: () => 'var(--cds-chart-muted)',
+    stopped: () => 'var(--color-bad)'
+  };
+  const tileKey = (f) => f.state === 'not submitted' ? 'waiting' : (STATE_COLOR[f.state] ? f.state : 'waiting');
+  const STATE_WORDS = {finished: 'Finished', results: 'Results being written', running: 'Running', waiting: 'Waiting', stopped: 'Stopped without result'};
+  const fmtVal = (v) => v == null ? '' : typeof v === 'number' ? (Math.abs(v) >= 1000 || Number.isInteger(v) ? d3.format(',.6~g')(v) : d3.format('.4~g')(v)) : String(v);
+  const fmtInt = d3.format(',');
+  const fmtTime = (s) => s ? d3.timeFormat('%a %-d %b, %H:%M')(new Date(s)) : '—';
+  const ago = (s) => {
+    if (!s) return '—';
+    const h = (Date.now() - new Date(s).getTime()) / 3.6e6;
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min ago';
+    if (h < 48) return Math.round(h) + ' h ago';
+    return Math.round(h / 24) + ' days ago';
+  };
+  const swatch = (el, key) => {
+    const c = STATE_COLOR[key]();
+    if (key === 'running') { el.style.background = 'color-mix(in srgb, ' + c + ' 30%, var(--color-bg))'; el.style.borderColor = c; }
+    else if (key === 'waiting') { el.style.background = 'var(--color-bg)'; el.style.borderColor = 'var(--cds-chart-muted)'; el.style.borderStyle = 'dashed'; }
+    else { el.style.background = c; el.style.borderColor = c; }
+  };
+  window.jb = {tileKey, STATE_WORDS, STATE_COLOR, swatch, fmtInt, fmtTime, ago, fmtVal};
+  window.jbProj = window.jbProj || null;
+  window.jbSel = window.jbSel || null;
+
+  // legend swatches (style only)
+  document.querySelectorAll('.jb-legend .jb-sw[data-state]').forEach((el) => swatch(el, el.dataset.state));
+
+  // ---------- listeners
+  const setTab = (p) => {
+    window.jbProj = p; window.jbSel = null;
+    document.querySelectorAll('.jb-tab').forEach((x) => x.setAttribute('aria-pressed', x.dataset.proj === p ? 'true' : 'false'));
+    dash.draw('fitmap'); dash.draw('fitcounts');
+  };
+  window.jbSetTab = setTab;
+  // one tab per project that has fits
+  dash.draw('fittabs', (el) => {
+    const F = dash.data('fits');
+    if (F.status !== 'ok') return;
+    const ids = Array.from(new Set(F.data.map((f) => f.project)));
+    const names = Object.fromEntries(JB.projects);
+    if (!ids.includes(window.jbProj)) window.jbProj = ids[0] || null;
+    el.replaceChildren();
+    for (const id of ids) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tab'; b.dataset.proj = id;
+      b.textContent = names[id] || id; b.setAttribute('aria-pressed', id === window.jbProj ? 'true' : 'false');
+      b.addEventListener('click', () => setTab(id));
+      el.append(b);
+    }
+    const sec = document.getElementById('fits'); if (sec) sec.hidden = !ids.length;
+    const tl = document.getElementById('timeline'); if (tl) tl.hidden = !ids.length;
+  });
+  document.querySelectorAll('#jobproj, #jobstate').forEach((s) => s.addEventListener('change', () => dash.draw('jobrows')));
+
+  // ---------- simple numbers
+  dash.draw('num', (el) => {
+    const d = dash.data(el.dataset.source);
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+    let row = null;
+    if (el.dataset.row != null) row = d.data[+el.dataset.row];
+    else if (el.dataset.where) {
+      const i = el.dataset.where.indexOf('=');
+      const k = el.dataset.where.slice(0, i), v = decodeURIComponent(el.dataset.where.slice(i + 1));
+      row = d.data.find((r) => String(r[k]) === v);
+    }
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = v == null ? '0' : (typeof v === 'number' ? fmtInt(v) : String(v));
+  });
+
+  dash.draw('stamp', (el) => {
+    const d = dash.data('queues');
+    const m = (d.meta || []).find((x) => x.label === 'Made');
+    el.textContent = m ? fmtTime(m.value) : '—';
+  });
+
+  // ---------- queue meters
+  dash.draw('queues', (el) => {
+    const d = dash.data('queues');
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The queue numbers did not load.' : '—'; return; }
+    el.replaceChildren();
+    for (const q of d.data) {
+      const card = document.createElement('div'); card.className = 'jb-card jb-q'; card.id = 'queue-' + q.queue;
+      const top = document.createElement('div'); top.className = 'jb-q-top';
+      const name = document.createElement('span'); name.className = 'jb-q-name'; name.textContent = q.queue;
+      const used = document.createElement('span'); used.className = 'jb-sub';
+      const a = document.createElement('span'); a.className = 'jb-num'; a.textContent = fmtInt(q.slots_running);
+      a.setAttribute('data-source', 'queues'); a.setAttribute('data-field', 'slots_running'); a.setAttribute('data-where', 'queue=' + q.queue);
+      const b = document.createElement('span'); b.className = 'jb-num'; b.textContent = fmtInt(q.slot_limit);
+      b.setAttribute('data-source', 'queues'); b.setAttribute('data-field', 'slot_limit'); b.setAttribute('data-where', 'queue=' + q.queue);
+      used.append(a, ' of ', b, ' cores');
+      top.append(name, used);
+      const meter = document.createElement('div'); meter.className = 'jb-meter';
+      const fill = document.createElement('span');
+      if (q.slot_limit == null) { used.replaceChildren(a, q.slots_running === 1 ? ' core' : ' cores'); }
+      const share = q.slot_limit ? Math.min(1, q.slots_running / q.slot_limit) : 0;
+      fill.style.width = (share * 100).toFixed(1) + '%';
+      fill.style.background = share >= 0.97 ? 'var(--color-warn)' : C()[0];
+      meter.append(fill);
+      meter.setAttribute('role', 'img'); meter.setAttribute('aria-label', q.queue + ': ' + q.slots_running + (q.slot_limit == null ? '' : ' of ' + q.slot_limit) + ' cores in use');
+      const sub = document.createElement('div'); sub.className = 'jb-sub';
+      const r = document.createElement('span'); r.textContent = fmtInt(q.jobs_running);
+      r.setAttribute('data-source', 'queues'); r.setAttribute('data-field', 'jobs_running'); r.setAttribute('data-where', 'queue=' + q.queue);
+      const w = document.createElement('span'); w.textContent = fmtInt(q.jobs_waiting);
+      w.setAttribute('data-source', 'queues'); w.setAttribute('data-field', 'jobs_waiting'); w.setAttribute('data-where', 'queue=' + q.queue);
+      sub.append(r, q.jobs_running === 1 ? ' job running, ' : ' jobs running, ', w, ' waiting');
+      card.append(top, meter, sub);
+      el.append(card);
+    }
+  });
+
+  // ---------- project cards
+  dash.draw('projects', (el) => {
+    const P = dash.data('projects'), L = dash.data('links'), S = dash.data('sessions'), F = dash.data('fit_counts');
+    if (P.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    if (P.status !== 'ok') { el.textContent = P.status === 'error' ? 'The project list did not load.' : '—'; return; }
+    const links = L.status === 'ok' ? L.data : [];
+    const sess = S.status === 'ok' ? S.data : [];
+    const counts = F.status === 'ok' && Array.isArray(F.data) ? F.data : [];
+    el.replaceChildren();
+    const mark = (node, src, field, where) => { node.setAttribute('data-source', src); node.setAttribute('data-field', field); node.setAttribute('data-where', where); return node; };
+    for (const p of P.data) {
+      const card = document.createElement('article'); card.className = 'jb-card jb-p'; card.id = 'project-' + p.project_id;
+      const h = document.createElement('h3'); h.textContent = p.project;
+      card.append(h);
+      if (p.session) {
+        const s = sess.find((x) => x.session === p.session);
+        const chip = document.createElement('span'); chip.className = 'jb-chip';
+        chip.dataset.live = s && s.open_in_app ? 'true' : 'false';
+        chip.textContent = (JB.claude ? 'Claude session: ' : 'Session: ') + p.session + (s ? ' · ' + (s.state || '') + ', last active ' + ago(s.last_activity) : '');
+        card.append(chip);
+      }
+      if (p.what) { const w = document.createElement('p'); w.className = 'jb-what'; w.textContent = p.what; card.append(w); }
+      const c = counts.find((x) => x.project === p.project_id);
+      const stack = document.createElement('div'); stack.className = 'jb-stack';
+      const line = document.createElement('div'); line.className = 'jb-counts';
+      const parts = c
+        ? [['finished', 'finished', 'finished'], ['results', 'results', 'writing results'], ['running', 'running', 'running'], ['waiting', 'waiting', 'waiting'], ['stopped', 'stopped', 'stopped']]
+        : null;
+      if (c) {
+        for (const [field, key, words] of parts) {
+          const n = c[field]; if (!n) continue;
+          const seg = document.createElement('span'); seg.style.width = (100 * n / c.total) + '%'; swatch(seg, key); seg.style.borderStyle = 'none';
+          if (key === 'waiting') seg.style.background = 'color-mix(in srgb, var(--cds-chart-muted) 70%, transparent)';
+          stack.append(seg);
+          const it = document.createElement('span'); const sw = document.createElement('i'); swatch(sw, key);
+          const num = mark(document.createElement('span'), 'fit_counts', field, 'project=' + p.project_id); num.className = 'jb-num'; num.textContent = fmtInt(n);
+          it.append(sw, num, ' ' + words); line.append(it);
+        }
+        const tot = document.createElement('span'); tot.className = 'jb-sub';
+        const tn = mark(document.createElement('span'), 'fit_counts', 'total', 'project=' + p.project_id); tn.textContent = fmtInt(c.total);
+        tot.append('of ', tn, ' fits'); line.append(tot);
+        stack.setAttribute('role', 'img'); stack.setAttribute('aria-label', p.project + ': ' + c.finished + ' of ' + c.total + ' fits finished');
+        card.append(stack, line);
+      }
+      const jl = document.createElement('div'); jl.className = 'jb-sub';
+      const jr = mark(document.createElement('span'), 'projects', 'jobs_running', 'project_id=' + p.project_id); jr.textContent = fmtInt(p.jobs_running);
+      const jw = mark(document.createElement('span'), 'projects', 'jobs_waiting', 'project_id=' + p.project_id); jw.textContent = fmtInt(p.jobs_waiting);
+      const js = mark(document.createElement('span'), 'projects', 'slots_running', 'project_id=' + p.project_id); js.textContent = fmtInt(p.slots_running);
+      jl.append(JB.scheduler + ': ', jr, ' running on ', js, p.slots_running === 1 ? ' core, ' : ' cores, ', jw, ' waiting');
+      card.append(jl);
+      const mine = links.filter((x) => x.project_id === p.project_id && /^https?:\/\//.test(x.url || ''));
+      if (mine.length) {
+        const ll = document.createElement('div'); ll.className = 'jb-links';
+        for (const x of mine) { const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.title + ' ↗'; ll.append(a); }
+        card.append(ll);
+      }
+      if (p.folder) {
+        const row = document.createElement('div'); row.className = 'jb-path';
+        const code = document.createElement('code'); code.textContent = p.folder;
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jb-btn'; btn.textContent = 'Copy';
+        btn.addEventListener('click', () => {
+          const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+          const sel = () => { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+          try { navigator.clipboard.writeText(p.folder).then(done, sel); } catch (e) { sel(); }
+        });
+        row.append(code, btn); card.append(row);
+      }
+      if (c) {
+        const go = document.createElement('button'); go.type = 'button'; go.className = 'jb-btn'; go.style.alignSelf = 'flex-start';
+        go.textContent = 'Show its fits';
+        go.addEventListener('click', () => { window.jbSetTab(p.project_id); const t = document.getElementById('fits'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+        card.append(go);
+      }
+      el.append(card);
+    }
+  });
+
+  // ---------- fit counts above the map
+  dash.draw('fitcounts', (el) => {
+    const F = dash.data('fit_counts');
+    if (F.status !== 'ok' || !Array.isArray(F.data)) { el.textContent = '—'; return; }
+    const c = F.data.find((x) => x.project === window.jbProj);
+    el.replaceChildren();
+    if (!c) return;
+    for (const [field, words] of [['total', 'fits'], ['finished', 'finished'], ['results', 'writing results'], ['running', 'running'], ['waiting', 'waiting'], ['stopped', 'stopped']]) {
+      if (field !== 'total' && !c[field]) continue;
+      const s = document.createElement('span');
+      const n = document.createElement('span'); n.className = 'jb-num'; n.textContent = fmtInt(c[field]);
+      n.setAttribute('data-source', 'fit_counts'); n.setAttribute('data-field', field); n.setAttribute('data-where', 'project=' + c.project);
+      s.append(n, ' ' + words); el.append(s);
+    }
+  });
+
+  // ---------- fit description (tooltip and detail panel)
+  const describe = (f) => {
+    const k = tileKey(f), out = [];
+    let st = STATE_WORDS[k];
+    if (f.state === 'not submitted') st = 'Not submitted yet';
+    else if (f.phase && f.state === 'running' && f.phase !== 'running') st += ': ' + f.phase;
+    if (f.progress != null && (k === 'running' || k === 'stopped')) st += ', ' + Math.floor(100 * f.progress) + ' % done';
+    out.push(['State', st]);
+    if (f.job_id) out.push(['Job', f.job_id + (f.queue ? ' · ' + f.queue : '')]);
+    if (f.host) out.push(['Host', f.host + (f.cores ? ' · ' + f.cores + ' cores' : '')]);
+    if (f.submitted && !f.started) out.push(['Submitted', fmtTime(f.submitted)]);
+    if (f.started) out.push(['Started', fmtTime(f.started)]);
+    if (f.hours_running != null) out.push(['Running for', f.hours_running + ' h']);
+    if (f.value_now != null && f.result == null) out.push([(f.value_label || 'Value') + ' so far', fmtVal(f.value_now)]);
+    if (f.result != null) out.push([f.result_label || 'Result', fmtVal(f.result)]);
+    for (const [kk, v] of f.values || []) out.push([kk, String(v)]);
+    if (f.finished) out.push(['Finished', fmtTime(f.finished)]);
+    return out;
+  };
+
+  // ---------- fit map
+  dash.draw('fitmap', (el) => {
+    const F = dash.data('fits');
+    if (F.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    if (F.status !== 'ok') { el.textContent = F.status === 'error' ? 'The fits did not load.' : '—'; return; }
+    const fits = F.data.filter((f) => f.project === window.jbProj);
+    el.replaceChildren();
+    const tip = document.createElement('div'); tip.className = 'jb-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+    const groups = d3.groups(fits, (f) => f.group).sort((a, b) => d3.ascending(a[0].length, b[0].length) || d3.ascending(a[0], b[0]));
+    const showTip = (f, node) => {
+      tip.replaceChildren();
+      const t = document.createElement('strong');
+      t.textContent = f.fit;
+      tip.append(t);
+      for (const [k, v] of describe(f)) {
+        const line = document.createElement('div'); const kk = document.createElement('span'); kk.className = 'k'; kk.textContent = k + ': ';
+        line.append(kk, v); tip.append(line);
+      }
+      tip.hidden = false;
+      const W = el.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = node.offsetLeft + node.offsetWidth / 2 - tw / 2; x = Math.max(0, Math.min(W - tw, x));
+      let y = node.offsetTop - th - 6; if (y < 0) y = node.offsetTop + node.offsetHeight + 6;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    };
+    for (const [g, rows] of groups) {
+      const row = document.createElement('div'); row.className = 'jb-row';
+      const lab = document.createElement('div'); lab.className = 'jb-rowlab'; lab.textContent = g;
+      const tiles = document.createElement('div'); tiles.className = 'jb-tiles';
+      rows.sort((a, b) => d3.ascending(a.label.length, b.label.length) || d3.ascending(a.label, b.label));
+      for (const f of rows) {
+        const k = tileKey(f);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tile';
+        b.setAttribute('aria-pressed', window.jbSel === f.fit ? 'true' : 'false');
+        b.setAttribute('aria-label', f.fit + ': ' + STATE_WORDS[k]);
+        const color = STATE_COLOR[k]();
+        if (k === 'finished') { b.style.background = 'color-mix(in srgb, ' + color + ' 28%, var(--color-bg))'; b.style.borderColor = color; }
+        else if (k === 'results') { b.style.background = 'color-mix(in srgb, ' + color + ' 22%, var(--color-bg))'; b.style.borderColor = color; }
+        else if (k === 'running') { b.style.background = 'color-mix(in srgb, ' + color + ' 18%, var(--color-bg))'; b.style.borderColor = color; }
+        else if (k === 'stopped') { b.style.background = 'color-mix(in srgb, ' + color + ' 18%, var(--color-bg))'; b.style.borderColor = color; }
+        else { b.style.borderStyle = 'dashed'; b.style.borderColor = 'var(--cds-chart-muted)'; }
+        const l = document.createElement('span'); l.className = 'lab'; l.textContent = f.label;
+        const s = document.createElement('span'); s.className = 'sub';
+        if (k === 'finished') s.textContent = f.result != null && typeof f.result !== 'object' ? fmtVal(f.result) : 'done';
+        else if (k === 'results') s.textContent = 'results';
+        else if (k === 'running') s.textContent = f.progress != null ? Math.floor(100 * f.progress) + ' %' : f.hours_running != null ? f.hours_running + ' h' : 'running';
+        else if (k === 'stopped') s.textContent = 'stopped';
+        else s.textContent = f.state === 'not submitted' ? 'not sent' : 'queued';
+        b.append(l, s);
+        if (k === 'running' && f.progress != null) { const bar = document.createElement('span'); bar.className = 'bar'; bar.style.width = Math.min(100, 100 * f.progress) + '%'; bar.style.background = color; b.append(bar); }
+        b.dataset.fit = f.fit;
+        b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && window.jbSel !== f.fit) showTip(f, b); });
+        b.addEventListener('pointerleave', () => { tip.hidden = true; });
+        b.addEventListener('focus', () => { if (window.jbSel !== f.fit) showTip(f, b); });
+        b.addEventListener('blur', () => { tip.hidden = true; });
+        b.addEventListener('click', () => {
+          window.jbSel = window.jbSel === f.fit ? null : f.fit;
+          tip.hidden = true;
+          el.querySelectorAll('.jb-tile').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+          if (window.jbSel) b.setAttribute('aria-pressed', 'true');
+          fitPin();
+        });
+        tiles.append(b);
+      }
+      row.append(lab, tiles); el.append(row);
+    }
+    if (!fits.length) { const p = document.createElement('p'); p.className = 'jb-note'; p.textContent = 'No fits for this project in the snapshot.'; el.append(p); }
+    el.append(tip);
+    // the picked fit's details, in a card beside its tile
+    const fitPin = () => {
+      let pin = el.querySelector(':scope > .jb-pin');
+      const f = window.jbSel ? fits.find((x) => x.fit === window.jbSel) : null;
+      const b = f ? el.querySelector('.jb-tile[data-fit="' + (window.CSS && CSS.escape ? CSS.escape(f.fit) : f.fit) + '"]') : null;
+      if (!f || !b) { if (pin) pin.remove(); el.style.minHeight = ''; return; }
+      if (!pin) { pin = document.createElement('div'); pin.className = 'jb-detail jb-pin'; el.append(pin); }
+      pin.replaceChildren(fitCard(f, () => { window.jbSel = null; b.setAttribute('aria-pressed', 'false'); fitPin(); b.focus(); }));
+      const W = el.offsetWidth, pw = pin.offsetWidth;
+      const r = b.getBoundingClientRect(), o = el.getBoundingClientRect();
+      const bx = r.left - o.left, by = r.top - o.top;
+      let x = bx + r.width + 10; if (x + pw > W - 4) x = bx - pw - 10;
+      let y = by - 8; if (x < 4) { x = Math.max(4, Math.min(W - pw - 4, bx)); y = by + r.height + 6; }
+      pin.style.left = x + 'px'; pin.style.top = Math.max(0, y) + 'px';
+      el.style.minHeight = (Math.max(0, y) + pin.offsetHeight + 8) + 'px';
+    };
+    fitPin();
+  });
+
+  // ---------- the card of one fit (opened beside its tile)
+  const fitCard = (f, onClose) => {
+    const card = document.createElement('div'); card.className = 'jb-card';
+    const head = document.createElement('div'); head.className = 'jb-detail-head';
+    const h = document.createElement('h3'); h.textContent = f.fit;
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'jb-btn'; close.textContent = 'Close';
+    close.addEventListener('click', onClose);
+    head.append(h, close);
+    const dl = document.createElement('dl'); dl.className = 'jb-dl';
+    for (const [k, v] of describe(f)) { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); }
+    if (f.folder) {
+      const dt = document.createElement('dt'); dt.textContent = 'Folder';
+      const dd = document.createElement('dd'); const row = document.createElement('div'); row.className = 'jb-path';
+      const code = document.createElement('code'); code.textContent = f.folder;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jb-btn'; btn.textContent = 'Copy';
+      btn.addEventListener('click', () => {
+        const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+        const sel = () => { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        try { navigator.clipboard.writeText(f.folder).then(done, sel); } catch (e) { sel(); }
+      });
+      row.append(code, btn); dd.append(row); dl.append(dt, dd);
+    }
+    card.append(head, dl);
+    return card;
+  };
+
+  // ---------- timeline (stacked steps)
+  dash.draw('timeline', (el) => {
+    const T = dash.data('timeline');
+    if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    if (T.status !== 'ok' || !T.data.length) { el.textContent = T.status === 'error' ? 'The timeline did not load.' : '—'; return; }
+    const rows = T.data.map((r) => ({t: new Date(r.t), finished: +r.finished, running: +r.running, waiting: +r.waiting}));
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = 220, m = {t: 10, r: 14, b: 26, l: 38};
+    const x = d3.scaleTime().domain(d3.extent(rows, (r) => r.t)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.finished + r.running + r.waiting) || 1]).nice().range([H - m.b, m.t]);
+    const keys = ['finished', 'running', 'waiting'];
+    const fill = {finished: 'var(--color-ok)', running: C()[0], waiting: 'var(--cds-chart-muted)'};
+    const stack = d3.stack().keys(keys)(rows);
+    const area = d3.area().curve(d3.curveStepAfter).x((d) => x(d.data.t)).y0((d) => y(d[0])).y1((d) => y(d[1]));
+    const svg = d3.select(el).append('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Fits waiting, running and finished over time');
+    svg.append('g').attr('class', 'grid').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.selectAll('path.a').data(stack).join('path').attr('class', 'a').attr('d', area)
+      .style('fill', (s) => fill[s.key]).attr('fill-opacity', (s) => s.key === 'waiting' ? 0.55 : 0.8);
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 110))));
+    svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(5));
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('opacity', 0);
+    const tip = document.createElement('div'); tip.className = 'jb-tip'; tip.hidden = true;
+    const bis = d3.bisector((r) => r.t).right;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (e) => {
+        const [px] = d3.pointer(e); const t = x.invert(px);
+        const r = rows[Math.max(0, bis(rows, t) - 1)];
+        rule.attr('x1', px).attr('x2', px).attr('opacity', 1);
+        tip.replaceChildren();
+        const s = document.createElement('strong'); s.textContent = d3.timeFormat('%a %-d %b, %H:%M')(t); tip.append(s);
+        for (const k of ['finished', 'running', 'waiting']) { const line = document.createElement('div'); const kk = document.createElement('span'); kk.className = 'k'; kk.textContent = k[0].toUpperCase() + k.slice(1) + ': '; line.append(kk, String(r[k])); tip.append(line); }
+        tip.hidden = false;
+        const scale = el.clientWidth / W, tw = tip.offsetWidth;
+        let left = px * scale + 12; if (left + tw > el.clientWidth) left = px * scale - tw - 12;
+        tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (m.t + 4) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; rule.attr('opacity', 0); });
+    el.append(tip);
+  });
+
+  // ---------- jobs table
+  dash.draw('jobrows', (el) => {
+    const J = dash.data('jobs');
+    if (J.status !== 'ok') { el.replaceChildren(); return; }
+    const pSel = document.getElementById('jobproj'), sSel = document.getElementById('jobstate');
+    const p = pSel ? pSel.value : '', s = sSel ? sSel.value : '';
+    const rows = J.data.filter((j) => (!p || j.project === p) && (!s || j.state === s))
+      .sort((a, b) => d3.ascending(a.state === 'running' ? 0 : 1, b.state === 'running' ? 0 : 1) || d3.ascending(a.name, b.name));
+    el.replaceChildren();
+    for (const j of rows) {
+      const tr = document.createElement('tr');
+      const cells = [j.job_id, j.name, null, j.queue || '', j.host || '—', j.slots != null ? String(j.slots) : '—',
+        j.hours_running != null ? String(j.hours_running) : '—', j.hours_waiting != null ? String(j.hours_waiting) : '—'];
+      cells.forEach((v, i) => {
+        const td = document.createElement('td');
+        if (i === 2) { const pill = document.createElement('span'); pill.className = 'jb-pill'; pill.textContent = j.state; swatchPill(pill, j.state); td.append(pill); }
+        else td.textContent = v;
+        if (i >= 5) td.className = 'num';
+        tr.append(td);
+      });
+      el.append(tr);
+    }
+    if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8; td.textContent = 'No jobs match.'; tr.append(td); el.append(tr); }
+  });
+  function swatchPill(pill, state) {
+    const c = state === 'running' ? C()[0] : 'var(--cds-chart-muted)';
+    pill.style.borderColor = c;
+    pill.style.background = 'color-mix(in srgb, ' + c + ' ' + (state === 'running' ? 18 : 8) + '%, transparent)';
+  }
+
+  // ---------- sessions table
+  dash.draw('sessionrows', (el) => {
+    const S = dash.data('sessions');
+    if (S.status !== 'ok') { el.replaceChildren(); return; }
+    el.replaceChildren();
+    const rows = S.data.slice().sort((a, b) => d3.descending(a.last_activity || '', b.last_activity || ''));
+    for (const s of rows) {
+      const tr = document.createElement('tr');
+      const vals = [s.session, s.state || '—', s.open_in_app ? 'yes' : 'no', ago(s.last_activity), s.projects || '—'];
+      vals.forEach((v, i) => {
+        const td = document.createElement('td');
+        if (i === 1) { const pill = document.createElement('span'); pill.className = 'jb-pill'; pill.textContent = v; if (s.state === 'working' || s.state === 'needs_input') { pill.style.borderColor = s.state === 'needs_input' ? 'var(--color-warn)' : C()[0]; } td.append(pill); }
+        else td.textContent = v;
+        if (i === 3) td.title = s.last_activity || '';
+        tr.append(td);
+      });
+      el.append(tr);
+    }
+  });
+  // ---------- work board and map: tests, fits, code changes, decisions and the discussions of the Claude sessions
+  // Lines of work, left to right on the map; each has its own background colour on the board and the map.
+  const TM_LANES = JB.lines;
+  const laneColor = (k) => { const i = TM_LANES.findIndex(([x]) => x === k); return i < 0 || k === 'new' ? 'var(--cds-chart-muted)' : C()[(i + 1) % C().length]; };
+  const laneName = (k) => (TM_LANES.find(([x]) => x === k) || [k, k || 'Other'])[1];
+  const IMPACT_WORDS = {code: 'Changed the code, used now', rule: 'Set a rule we follow', result: 'Results we use or report', shelf: 'In the code, not used now', lesson: 'Only steered the next step', unused: 'Not used: dropped or parked', open: 'Running now'};
+  const IMPACT_SHORT = {code: 'Code in use', rule: 'Rule we follow', result: 'Results used', shelf: 'In the code, not used now', lesson: 'Steered the next step', unused: 'Not used', open: 'Running'};
+  // the five columns of the board; every test, run, code change, decision and discussion is in exactly one
+  const BOARD = [
+    ['waiting', 'Waiting for you', 'Needs your answer or your go'],
+    ['running', 'Ongoing', 'Jobs running, or work agreed and under way'],
+    ['adopted', 'Finished and adopted', 'In the code, a rule we follow, or results we use'],
+    ['done', 'Finished, not adopted', 'Answered or tested, but not taken up'],
+    ['stopped', 'Stopped or cancelled', 'Dropped, superseded or parked']
+  ];
+  const BOARD_WORDS = Object.fromEntries(BOARD.map(([k, w]) => [k, w]));
+  const boardColor = (k) => ({waiting: 'var(--color-warn)', running: C()[0], adopted: 'var(--color-ok)', done: 'var(--cds-chart-axis)', stopped: 'var(--cds-chart-muted)'})[k] || 'var(--cds-chart-muted)';
+  const KIND_WORDS = {test: 'Test', run: 'Production fits', code: 'Code change', decision: 'Decision', discussion: 'Discussion', product: 'Where work ended up'};
+  const day = (s) => s ? d3.utcFormat('%-d %b %Y')(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '';
+  const dayShort = (s) => s ? d3.utcFormat('%-d %b')(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '';
+  const span = (n) => n.end && n.end !== n.start ? day(n.start) + ' to ' + day(n.end) : day(n.start);
+  const daysOpen = (s) => s ? Math.max(0, Math.floor((Date.now() - new Date(String(s).slice(0, 10) + 'T00:00:00Z').getTime()) / 8.64e7)) : 0;
+  const cap1 = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  // list fields (parents, used_in, source) may arrive as a list, JSON text or comma-separated text
+  const ids = (v) => Array.isArray(v) ? v : String(v || '').replace(/[\[\]"]/g, '').split(',').map((x) => x.trim()).filter(Boolean);
+  // live status: fit counts on this board first, then the jobs the collector found for the test's job names
+  const tmLive = (n, counts) => {
+    const c = n.live ? counts.find((x) => x.project === n.live) : null;
+    if (c) return {status: c.finished + c.stopped >= c.total ? 'done' : 'running', c};
+    if ((n.jobs_running || 0) + (n.jobs_waiting || 0) > 0) return {status: 'running', c: null};
+    return {status: n.status, c: null};
+  };
+  // an item is closed when it has an end date or its status says so; a closed item never counts as open
+  const isClosed = (n) => !!n.end || /\b(done|finished|adopted|in use|followed|answered)\b/.test(String(n.status || '').toLowerCase());
+  const impactOf = (n, status) => n.impact === 'open' && isClosed(n) ? 'lesson' : n.impact || (status === 'running' ? 'open' : 'lesson');
+  // which column of the board: the status words first (waiting, stopped, not adopted), then open work, then where it ended up
+  const boardOf = (n, L) => {
+    const s = String(n.status || '').toLowerCase();
+    if (/waiting|not sent|to decide|needs you/.test(s)) return 'waiting';
+    if (/dropped|cancel|stopped|parked|paused|superseded/.test(s)) return 'stopped';
+    if (/not adopted|not_adopted/.test(s)) return 'done';
+    const closed = isClosed(n);
+    if (!closed && ((L && L.status === 'running') || n.impact === 'open' || /running|ongoing|downloading|planned|queued|submitted|to do/.test(s))) return 'running';
+    if (['code', 'rule', 'result'].includes(n.impact) || /adopted|in use|followed/.test(s)) return 'adopted';
+    return closed || !s ? 'done' : 'running';
+  };
+  // dot look: colour = column of the board, shape = kind, ongoing = a ring filled by the share of fits finished
+  const tmDot = (dot, st, kind, c) => {
+    const col = boardColor(st);
+    dot.style.borderRadius = kind === 'code' || kind === 'decision' ? '3px' : kind === 'discussion' ? '50% 50% 50% 2px' : '50%';
+    dot.style.transform = kind === 'decision' ? 'rotate(45deg) scale(0.84)' : '';
+    dot.style.borderStyle = 'solid';
+    dot.style.borderColor = col;
+    if (st === 'stopped') { dot.style.background = 'var(--color-panel)'; dot.style.borderStyle = 'dashed'; }
+    else if (st === 'done') dot.style.background = 'color-mix(in srgb, ' + col + ' 50%, var(--color-panel))';
+    else if (st === 'running') {
+      const f = c && c.total ? Math.round(100 * c.finished / c.total) : 0;
+      dot.style.background = 'conic-gradient(' + col + ' ' + f + '%, color-mix(in srgb, ' + col + ' 20%, var(--color-panel)) 0)';
+      dot.style.setProperty('--pulse', col);
+    } else dot.style.background = col;
+  };
+  document.querySelectorAll('.jb-shape .dot[data-st]').forEach((d) => {
+    tmDot(d, d.dataset.st, d.dataset.shape || 'test', d.dataset.st === 'running' ? {finished: 1, total: 3} : null);
+    d.style.animation = 'none';
+  });
+
+  // the graph, shared by the board, the map and the detail panel. A discussion about a test is drawn on the map
+  // as a small badge on that test (it is still a card of its own on the board); other discussions are dots.
+  const tmGraph = (data) => {
+    const all = data.filter((n) => n && n.id);
+    const byId = new Map(all.map((n) => [n.id, n]));
+    const prods = all.filter((n) => n.kind === 'product');
+    const items = all.filter((n) => n.kind !== 'product' && n.start);
+    if (window.jbLine && !items.some((n) => n.line === window.jbLine)) window.jbLine = '';
+    const isTalk = (n) => !!n && n.kind === 'discussion';
+    const host = (n) => isTalk(n) ? (ids(n.parents).find((p) => { const q = byId.get(p); return q && q.kind !== 'product' && !isTalk(q) && q.start; }) || null) : null;
+    const talkOf = new Map(), nodes = [];
+    for (const n of items) {
+      const h = host(n);
+      if (h) { if (!talkOf.has(h)) talkOf.set(h, []); talkOf.get(h).push(n); } else nodes.push(n);
+    }
+    const onMap = new Set(nodes.map((n) => n.id));
+    // the map item that stands for an id: itself, or the test a discussion is about
+    const mapKey = (id) => { const n = byId.get(id); if (!n) return null; if (onMap.has(id) || n.kind === 'product') return id; return host(n); };
+    // parents as map items: work that grew out of a discussion hangs on the test the discussion is about
+    const par = (n) => Array.from(new Set(ids(n && n.parents).map(mapKey).filter((p) => p && onMap.has(p) && p !== (n && n.id))));
+    const kids = new Map();
+    for (const n of nodes) for (const p of par(n)) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(n.id); }
+    const desc = (id, seen) => { for (const k of kids.get(id) || []) if (!seen.has(k)) { seen.add(k); desc(k, seen); } return seen; };
+    const reach = new Map(nodes.map((n) => [n.id, desc(n.id, new Set()).size]));
+    const prodIds = new Set(prods.map((p) => p.id));
+    const uses = (n) => ids(n && n.used_in).filter((p) => prodIds.has(p));
+    const fedBy = new Map(prods.map((p) => [p.id, items.filter((n) => uses(n).includes(p.id))]));
+    return {items, nodes, prods, byId, kids, reach, uses, fedBy, talkOf, onMap, mapKey, host, par};
+  };
+  const tmUp = (id, G, set) => { for (const p of G.par(G.byId.get(id))) if (!set.has(p)) { set.add(p); tmUp(p, G, set); } return set; };
+  const tmDown = (id, G, set) => { for (const k of G.kids.get(id) || []) if (!set.has(k)) { set.add(k); tmDown(k, G, set); } return set; };
+  const tmAddProds = (G, set, from) => {
+    for (const id of from) {
+      G.uses(G.byId.get(id)).forEach((p) => set.add(p));
+      for (const t of G.talkOf.get(id) || []) G.uses(t).forEach((p) => set.add(p));
+    }
+    return set;
+  };
+  // the sources of an "Ended up in" box, as map items
+  const tmSources = (G, pid) => Array.from(new Set((G.fedBy.get(pid) || []).map((x) => G.mapKey(x.id)).filter((id) => id && G.onMap.has(id)))).map((id) => G.byId.get(id));
+  // what pointing at or picking an item lights up on the map
+  const tmLight = (G, key) => {
+    const k = key ? G.mapKey(key) : null;
+    const n = k ? G.byId.get(k) : null;
+    if (!n) return null;
+    if (n.kind === 'product') {
+      const set = new Set([k]);
+      for (const x of tmSources(G, k)) { set.add(x.id); tmUp(x.id, G, set); }
+      return set;
+    }
+    const set = tmDown(k, G, tmUp(k, G, new Set([k])));
+    return tmAddProds(G, set, Array.from(set));
+  };
+  const jobsN = (k) => fmtInt(k) + (k === 1 ? ' job' : ' jobs');
+  // one line under a title, the same on the board and the map
+  const metaOf = (n, st, L, G) => {
+    const c = L.c;
+    const used = G.uses(n).map((q) => (G.byId.get(q) || {}).title || q);
+    const when = n.updated || n.end || n.start;
+    if (st === 'waiting') {
+      const d = daysOpen(n.start);
+      return (n.raised_by === 'user' ? 'You asked on ' : n.kind === 'discussion' ? 'Asked on ' : 'Since ') + dayShort(n.start) + (d >= 1 ? ' · open ' + d + (d === 1 ? ' day' : ' days') : '');
+    }
+    if (st === 'running') {
+      if (c) return fmtInt(c.finished) + ' of ' + fmtInt(c.total) + ' fits finished' + (c.results ? ', ' + fmtInt(c.results) + ' in results stage' : '');
+      if ((n.jobs_running || 0) + (n.jobs_waiting || 0)) return jobsN(n.jobs_running || 0) + ' running, ' + fmtInt(n.jobs_waiting || 0) + ' waiting';
+      return 'Since ' + dayShort(n.start) + (n.updated && n.updated !== n.start ? ' · last word ' + dayShort(n.updated) : '');
+    }
+    if (st === 'adopted') return (n.kind === 'discussion' ? 'Decided ' + dayShort(when) : (IMPACT_SHORT[n.impact] || 'Adopted')) + (used.length ? ' → ' + used.join(', ') : '');
+    if (st === 'done') return (n.kind === 'discussion' ? 'Not taken up' : (IMPACT_SHORT[n.impact] || 'Finished')) + (when ? ' · ' + dayShort(when) : '');
+    return cap1(String(n.status || 'stopped')) + (when ? ' ' + dayShort(when) : '');
+  };
+  // progress of a test's fits: finished, results stage, still sampling
+  const progBar = (c) => {
+    const bar = document.createElement('span'); bar.className = 'jb-bprog';
+    const parts = [[c.finished, 'var(--color-ok)'], [c.results, C()[4] || C()[1]], [c.running, C()[0]]];
+    for (const [v, col] of parts) if (v) { const s = document.createElement('span'); s.style.width = (100 * v / c.total) + '%'; s.style.background = col; bar.append(s); }
+    return bar;
+  };
+
+  window.jbTest = window.jbTest || null;
+  window.jbTestAt = window.jbTestAt || 'board';
+  window.jbLine = window.jbLine || '';
+  window.jbKind = window.jbKind || 'all';
+  window.jbMore = window.jbMore || {};
+  const KIND_FILTER = [['all', 'Everything'], ['work', 'Tests, fits and code'], ['talk', 'Discussions']];
+  const keep = (n) => (!window.jbLine || n.line === window.jbLine) && (window.jbKind === 'all' || (window.jbKind === 'talk') === (n.kind === 'discussion'));
+  const smooth = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  // pick an item on the board or the map: mark it on both, open its details under the one it was picked on
+  const refocus = (sel) => requestAnimationFrame(() => { const x = document.querySelector(sel); if (x) x.focus({preventScroll: true}); });
+  const cssId = (id) => window.CSS && CSS.escape ? CSS.escape(id) : String(id).replace(/["\\]/g, '');
+  const syncPick = () => {
+    const cards = document.querySelectorAll('.jb-bcard');
+    cards.forEach((x) => x.setAttribute('aria-pressed', x.dataset.id === window.jbTest ? 'true' : 'false'));
+    // a card hidden behind a column's "Show all" is drawn when it is picked on the map
+    if (window.jbTest && cards.length && !document.querySelector('.jb-bcard[data-id="' + cssId(window.jbTest) + '"]')) dash.draw('board');
+    if (window.jbTmSync) window.jbTmSync();
+    if (window.jbTlSync) window.jbTlSync();
+    if (window.jbBdSync) window.jbBdSync();
+    dash.draw('testdetail');
+  };
+  const pick = (id, at) => {
+    window.jbTest = window.jbTest === id && window.jbTestAt === at ? null : id;
+    window.jbTestAt = at;
+    window.jbPinScroll = true;
+    syncPick();
+  };
+  const tmSelect = (id) => { window.jbTest = id; window.jbPinScroll = true; syncPick(); refocus('.jb-detail[data-panel="' + window.jbTestAt + '"] h3'); };
+  // details of the picked item in a card beside it (map and timeline): box is the positioned area, r the item's
+  // box inside it. The card goes right of the item, else left of it, else below; it scrolls into view only when
+  // it was just picked, so a refresh of the data does not move the page.
+  const pinAt = (box, at, r) => {
+    let pin = box.querySelector(':scope > .jb-pin');
+    if (!window.jbTest || window.jbTestAt !== at || !r || !window.jbRenderDetail) { if (pin) pin.remove(); return; }
+    if (!pin) { pin = document.createElement('div'); pin.className = 'jb-detail jb-pin'; pin.dataset.panel = at; box.append(pin); }
+    window.jbRenderDetail(pin, at);
+    if (!pin.childNodes.length) { pin.remove(); return; }
+    const W = box.offsetWidth, H = box.offsetHeight, pw = pin.offsetWidth, ph = pin.offsetHeight;
+    let x = r.x + r.w + 12, y = r.y - 10;
+    if (x + pw > W - 4) x = r.x - pw - 12;
+    if (x < 4) { x = Math.max(4, Math.min(W - pw - 4, r.x)); y = r.y + r.h + 6; }
+    y = Math.max(4, Math.min(y, H - ph - 4));
+    pin.style.left = x + 'px'; pin.style.top = y + 'px';
+    if (window.jbPinScroll) { window.jbPinScroll = false; requestAnimationFrame(() => pin.scrollIntoView({behavior: smooth(), block: 'nearest', inline: 'nearest'})); }
+  };
+  // Escape closes a card opened beside the map or the timeline
+  if (!window.jbPinEscOn) {
+    window.jbPinEscOn = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !window.jbTest || !['map', 'timeline', 'board'].includes(window.jbTestAt)) return;
+      const id = window.jbTest, at = window.jbTestAt;
+      window.jbTest = null; syncPick();
+      refocus(at === 'map' ? '#testmap [data-id="' + cssId(id) + '"]' : at === 'board' ? '#board .jb-bcard[data-id="' + cssId(id) + '"]' : '#worktl [data-id="' + cssId(id) + '"]');
+    });
+  }
+  // the four views fold; each viewer's choice is remembered in this browser, and a view is drawn again when opened
+  document.querySelectorAll('details.jb-fold').forEach((d) => {
+    try { const v = localStorage.getItem('jbFold:' + d.dataset.fold); if (v === '1') d.open = true; else if (v === '0') d.open = false; } catch (e) { /* no storage */ }
+    d.addEventListener('toggle', () => {
+      try { localStorage.setItem('jbFold:' + d.dataset.fold, d.open ? '1' : '0'); } catch (e) { /* no storage */ }
+      if (d.open) new Set(Array.from(d.querySelectorAll('[data-draw]')).map((x) => x.dataset.draw)).forEach((k) => dash.draw(k));
+    });
+  });
+  // a filter changed: draw every view that uses it
+  const refilter = () => { dash.draw('board'); dash.draw('worktl'); dash.draw('threads'); if (window.jbTmSync) window.jbTmSync(); };
+
+  // one sentence above the board
+  dash.draw('tbsummary', (el) => {
+    const T = dash.data('tests'), F = dash.data('fit_counts');
+    if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (T.status !== 'ok') return;
+    const counts = F.status === 'ok' && Array.isArray(F.data) ? F.data : [];
+    const G = tmGraph(T.data);
+    if (!G.items.length) return;
+    const cnt = {}, talk = {};
+    let oldest = null;
+    for (const n of G.items) {
+      const st = boardOf(n, tmLive(n, counts));
+      cnt[st] = (cnt[st] || 0) + 1;
+      if (n.kind === 'discussion') talk[st] = (talk[st] || 0) + 1;
+      if (st === 'waiting' && (!oldest || n.start < oldest.start)) oldest = n;
+    }
+    const b = (v) => { const x = document.createElement('b'); x.textContent = fmtInt(v || 0); return x; };
+    el.append(b(cnt.waiting), (cnt.waiting === 1 ? ' item waits' : ' items wait') + ' for you and ', b(cnt.running), (cnt.running === 1 ? ' is' : ' are') + ' ongoing. ',
+      'Of the ' + fmtInt(G.items.length) + ' tests, fits, code changes, decisions and discussions since ' + day(d3.min(G.items, (n) => n.start)) + ', ',
+      b(cnt.adopted), ' finished and were adopted, ', b(cnt.done), ' finished without being adopted and ', b(cnt.stopped), ' were stopped or cancelled.');
+    if (oldest) el.append(' The oldest open one: “' + oldest.title + '”, since ' + dayShort(oldest.start) + '.');
+  });
+
+  // filters: line of work and kind; they act on the board, and the line also on the map
+  dash.draw('tbfilters', (el) => {
+    const T = dash.data('tests');
+    el.replaceChildren();
+    if (T.status !== 'ok') return;
+    const G = tmGraph(T.data);
+    const redraw = () => {
+      el.querySelectorAll('.jb-tbchip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.g === 'line' ? x.dataset.v === (window.jbLine || '') : x.dataset.v === window.jbKind)));
+      refilter();
+    };
+    const chip = (label, on, color, n, fn, g, v) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tbchip';
+      b.dataset.g = g; b.dataset.v = v;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (color) { const i = document.createElement('i'); i.style.background = color; b.append(i); }
+      b.append(label);
+      if (n != null) { const x = document.createElement('b'); x.textContent = ' ' + fmtInt(n); b.append(x); }
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const g1 = document.createElement('div'); g1.className = 'jb-tbgroup'; g1.setAttribute('role', 'group'); g1.setAttribute('aria-label', 'Line of work');
+    g1.append(chip('All lines', !window.jbLine, null, null, () => { window.jbLine = ''; redraw(); }, 'line', ''));
+    for (const [k, name] of TM_LANES) {
+      const n = G.items.filter((x) => x.line === k).length;
+      if (!n) continue;
+      g1.append(chip(name, window.jbLine === k, laneColor(k), n, () => { window.jbLine = window.jbLine === k ? '' : k; redraw(); }, 'line', k));
+    }
+    const g2 = document.createElement('div'); g2.className = 'jb-tbgroup'; g2.setAttribute('role', 'group'); g2.setAttribute('aria-label', 'Kind');
+    for (const [k, name] of KIND_FILTER) {
+      const n = k === 'all' ? null : G.items.filter((x) => (k === 'talk') === (x.kind === 'discussion')).length;
+      g2.append(chip(name, window.jbKind === k, null, n, () => { window.jbKind = k; redraw(); }, 'kind', k));
+    }
+    el.append(g1, g2);
+  });
+
+  // the board: five columns, a card per item, tinted by its line of work. A card can be archived: it then
+  // leaves its column for the one-line Archived row, and comes back by itself when it moves to another column.
+  // What is archived is kept in this browser ({id: column it was archived from}).
+  const archLoad = () => { try { const v = JSON.parse(localStorage.getItem('jbArchived') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+  window.jbArch = window.jbArch || archLoad();
+  const archSave = () => { try { localStorage.setItem('jbArchived', JSON.stringify(window.jbArch)); } catch (e) { /* no storage */ } };
+  const ARCH_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="2.5" width="12.4" height="3.2" rx="0.8"/><path d="M3 5.7v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-7M6.5 8.6h3"/></svg>';
+  dash.draw('board', (el) => {
+    const T = dash.data('tests'), F = dash.data('fit_counts');
+    if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (T.status !== 'ok') { el.textContent = T.status === 'error' ? 'The test history did not load.' : '—'; return; }
+    const counts = F.status === 'ok' && Array.isArray(F.data) ? F.data : [];
+    const G = tmGraph(T.data);
+    const A = window.jbArch;
+    let archChanged = false;
+    const cols = new Map(BOARD.map(([k]) => [k, []]));
+    const archived = [];
+    for (const n of G.items) {
+      if (!keep(n)) continue;
+      const L = tmLive(n, counts), k = boardOf(n, L);
+      if (A[n.id] === k) { archived.push({n, L, k}); continue; }
+      if (A[n.id]) { delete A[n.id]; archChanged = true; }
+      cols.get(k).push({n, L});
+    }
+    if (archChanged) archSave();
+    const when = (x) => x.n.updated || x.n.end || x.n.start || '';
+    for (const [k, list] of cols) list.sort(k === 'waiting' || k === 'running'
+      ? (a, b) => d3.ascending(a.n.start, b.n.start) || d3.ascending(a.n.title, b.n.title)
+      : (a, b) => d3.descending(when(a), when(b)) || d3.ascending(a.n.title, b.n.title));
+
+    // the summary shown when pointing at a card
+    const tip = document.createElement('div'); tip.className = 'jb-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+    const tipLine = (k, v, max) => {
+      if (!v) return;
+      const line = document.createElement('div');
+      const kk = document.createElement('span'); kk.className = 'k'; kk.textContent = k + ': ';
+      const m = max || 240;
+      line.append(kk, v.length > m ? v.slice(0, m - 3) + '…' : v);
+      tip.append(line);
+    };
+    const showTip = (n, k, L, meta, w) => {
+      if (window.jbTestAt === 'board' && window.jbTest === n.id) { tip.hidden = true; return; }
+      tip.replaceChildren();
+      const s = document.createElement('strong'); s.textContent = n.title; tip.append(s);
+      const line = document.createElement('div'); line.style.display = 'flex'; line.style.alignItems = 'center'; line.style.gap = '6px';
+      const dot = document.createElement('i'); dot.style.display = 'inline-block'; dot.style.width = '10px'; dot.style.height = '10px'; dot.style.boxSizing = 'border-box'; dot.style.border = '2px solid transparent'; dot.style.flex = 'none';
+      tmDot(dot, k, n.kind, L.c); dot.style.animation = 'none';
+      line.append(dot, (KIND_WORDS[n.kind] || 'Test') + ' · ' + BOARD_WORDS[k] + ' · ' + meta); tip.append(line);
+      if (n.summary) tipLine('In short', n.summary);
+      else { tipLine('Question', n.question); tipLine('Outcome', n.outcome); }
+      if (L.c) tipLine('Progress', fmtInt(L.c.finished) + ' of ' + fmtInt(L.c.total) + ' fits finished' + (L.c.results ? ', ' + fmtInt(L.c.results) + ' in results stage' : ''));
+      const h = G.host(n);
+      if (h) tipLine('About', G.byId.get(h).title);
+      const talk = G.talkOf.get(n.id) || [];
+      if (talk.length) {
+        const tw = talk.filter((x) => boardOf(x, tmLive(x, counts)) === 'waiting').length;
+        tipLine('Discussions', talk.length + (tw ? ', ' + tw + ' waiting for you' : ''));
+      }
+      const used = G.uses(n).map((q) => (G.byId.get(q) || {}).title || q).join(', ');
+      if (used) tipLine('Ended up in', used);
+      tipLine('Dates', span(n));
+      const hint = document.createElement('div'); hint.className = 'k'; hint.textContent = 'Click for the full record'; tip.append(hint);
+      tip.hidden = false;
+      const W = el.offsetWidth, tw2 = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(W - tw2, w.offsetLeft)) + 'px';
+      tip.style.top = (w.offsetTop + w.offsetHeight + 4) + 'px';
+    };
+    const hideTip = () => { tip.hidden = true; };
+    const archive = (n, k, w) => {
+      window.jbArch[n.id] = k; archSave();
+      if (window.jbTest === n.id) window.jbTest = null;
+      const nx = w.nextElementSibling && w.nextElementSibling.querySelector('.jb-bcard');
+      dash.draw('board');
+      refocus(nx ? '#board .jb-bcard[data-id="' + cssId(nx.dataset.id) + '"]' : '#board .jb-bcol[data-col="' + k + '"] .jb-bhead');
+    };
+
+    for (const [k, words, sub] of BOARD) {
+      const list = cols.get(k);
+      const col = document.createElement('div'); col.className = 'jb-bcol'; col.dataset.col = k; col.style.setProperty('--bcol', boardColor(k));
+      col.setAttribute('role', 'group'); col.setAttribute('aria-label', words + ': ' + list.length);
+      const hd = document.createElement('div'); hd.className = 'jb-bhead'; hd.tabIndex = -1;
+      const dot = document.createElement('i'); const num = document.createElement('b'); num.textContent = fmtInt(list.length);
+      hd.append(dot, words, num);
+      const sb = document.createElement('p'); sb.className = 'jb-bsub'; sb.textContent = sub;
+      col.append(hd, sb);
+      const cap = k === 'waiting' || k === 'running' ? Infinity : 6;
+      for (const x of list.filter((y, i) => window.jbMore[k] || i < cap || y.n.id === window.jbTest)) {
+        const {n, L} = x;
+        const w = document.createElement('div'); w.className = 'jb-bwrap'; w.dataset.id = n.id;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-bcard';
+        b.dataset.board = k; b.dataset.id = n.id;
+        b.style.setProperty('--lane', laneColor(n.line));
+        b.setAttribute('aria-pressed', window.jbTest === n.id ? 'true' : 'false');
+        const h = G.host(n);
+        const kk = document.createElement('span'); kk.className = 'k';
+        kk.textContent = (KIND_WORDS[n.kind] || 'Test') + ' · ' + (h ? 'about ' + G.byId.get(h).title : laneName(n.line));
+        kk.style.paddingRight = '20px';
+        const t = document.createElement('span'); t.className = 't'; t.textContent = n.title;
+        const meta = metaOf(n, k, L, G);
+        const m = document.createElement('span'); m.className = 'm'; m.textContent = meta;
+        b.append(kk, t, m);
+        if (k === 'running' && L.c) b.append(progBar(L.c));
+        b.setAttribute('aria-label', n.title + '. ' + (KIND_WORDS[n.kind] || 'Test') + ', ' + words + '. ' + meta);
+        b.addEventListener('click', () => { pick(n.id, 'board'); hideTip(); });
+        b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showTip(n, k, L, meta, w); });
+        b.addEventListener('pointerleave', hideTip);
+        b.addEventListener('focus', () => showTip(n, k, L, meta, w)); b.addEventListener('blur', hideTip);
+        const ar = document.createElement('button'); ar.type = 'button'; ar.className = 'jb-barch';
+        ar.innerHTML = ARCH_SVG; ar.title = 'Archive this card';
+        ar.setAttribute('aria-label', 'Archive ' + n.title);
+        ar.addEventListener('click', (e) => { e.stopPropagation(); hideTip(); archive(n, k, w); });
+        w.append(b, ar);
+        col.append(w);
+      }
+      if (list.length > cap) {
+        const more = document.createElement('button'); more.type = 'button'; more.className = 'jb-bmore';
+        more.textContent = window.jbMore[k] ? 'Show the latest ' + cap + ' only' : 'Show all ' + fmtInt(list.length);
+        more.setAttribute('aria-expanded', window.jbMore[k] ? 'true' : 'false');
+        more.addEventListener('click', () => { window.jbMore[k] = !window.jbMore[k]; dash.draw('board'); refocus('#board .jb-bcol[data-col="' + k + '"] .jb-bmore'); });
+        col.append(more);
+      }
+      if (!list.length) { const e = document.createElement('p'); e.className = 'jb-bempty'; e.textContent = k === 'waiting' ? 'Nothing waits for you.' : 'None.'; col.append(e); }
+      el.append(col);
+    }
+
+    // archived cards: one folded line under the columns
+    if (archived.length) {
+      const d = document.createElement('details'); d.className = 'jb-barchived'; d.open = !!window.jbArchOpen;
+      d.addEventListener('toggle', () => { window.jbArchOpen = d.open; });
+      const sm = document.createElement('summary'); sm.textContent = 'Archived · ' + fmtInt(archived.length);
+      d.append(sm);
+      const ls = document.createElement('div'); ls.className = 'jb-barchlist';
+      archived.sort((a, b) => d3.ascending(BOARD.findIndex((r) => r[0] === a.k), BOARD.findIndex((r) => r[0] === b.k)) || d3.ascending(a.n.title, b.n.title));
+      for (const {n, k} of archived) {
+        const it = document.createElement('span'); it.className = 'jb-barchitem'; it.style.setProperty('--lane', laneColor(n.line));
+        const tt = document.createElement('span'); tt.textContent = n.title; tt.title = n.title + ' (' + BOARD_WORDS[k] + ')';
+        const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'jb-btn'; rb.textContent = 'Restore';
+        rb.setAttribute('aria-label', 'Restore ' + n.title + ' to ' + BOARD_WORDS[k]);
+        rb.addEventListener('click', () => { delete window.jbArch[n.id]; archSave(); dash.draw('board'); refocus('#board .jb-bcard[data-id="' + cssId(n.id) + '"]'); });
+        it.append(tt, rb); ls.append(it);
+      }
+      if (archived.length > 1) {
+        const all = document.createElement('button'); all.type = 'button'; all.className = 'jb-btn'; all.textContent = 'Restore all';
+        all.addEventListener('click', () => { for (const x of archived) delete window.jbArch[x.n.id]; archSave(); window.jbArchOpen = false; dash.draw('board'); refocus('#board .jb-bcol .jb-bhead'); });
+        ls.append(all);
+      }
+      d.append(ls);
+      el.append(d);
+    }
+    el.append(tip);
+
+    // the picked card's full record, in a card beside it
+    window.jbBdSync = () => {
+      el.querySelectorAll('.jb-bcard').forEach((x) => x.setAttribute('aria-pressed', x.dataset.id === window.jbTest ? 'true' : 'false'));
+      const w = window.jbTestAt === 'board' && window.jbTest ? el.querySelector('.jb-bwrap[data-id="' + cssId(window.jbTest) + '"]') : null;
+      pinAt(el, 'board', w ? {x: w.offsetLeft, y: w.offsetTop, w: w.offsetWidth, h: w.offsetHeight} : null);
+    };
+    window.jbBdSync();
+  });
+
+  // the map: time runs down, lines of work are tinted columns, the right column is where the work ended up.
+  // Lines within a line of work are always drawn; links across lines and the links into "Ended up in" appear
+  // only for the item you point at or pick.
+  dash.draw('testmap', (el) => {
+    const T = dash.data('tests'), F = dash.data('fit_counts');
+    if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    if (T.status !== 'ok') { el.textContent = T.status === 'error' ? 'The test history did not load.' : '—'; return; }
+    const counts = F.status === 'ok' && Array.isArray(F.data) ? F.data : [];
+    const G = tmGraph(T.data);
+    const {nodes, prods, byId, reach, talkOf} = G;
+    el.replaceChildren();
+    if (!nodes.length) { const p = document.createElement('p'); p.className = 'jb-note'; p.style.padding = '12px'; p.textContent = 'No tests in the snapshot yet.'; el.append(p); return; }
+    const lanes = TM_LANES.filter(([k]) => nodes.some((n) => n.line === k));
+    for (const n of nodes) if (!lanes.some(([k]) => k === n.line)) lanes.push([n.line, laneName(n.line)]);
+    const W = Math.max(940, el.parentElement.clientWidth);
+    const dateW = 56, head = 34, PW = prods.length ? 186 : 0, gapP = prods.length ? 40 : 0, ROW = 42;
+    const laneW = (W - dateW - PW - gapP - 6) / lanes.length;
+    const laneX = (li) => dateW + li * laneW;
+    const rOf = (n) => Math.max(5.5, Math.min(13, 5.5 + 2 * Math.sqrt(reach.get(n.id) || 0)));
+    // rows are start days; inside a cell, parents come before children
+    const depth = new Map();
+    const dep = (id, seen) => {
+      if (depth.has(id)) return depth.get(id);
+      if (seen.has(id)) return 0;
+      seen.add(id);
+      const n = byId.get(id);
+      const d = n ? 1 + Math.max(-1, ...G.par(n).map((p) => dep(p, seen))) : 0;
+      depth.set(id, d);
+      return d;
+    };
+    nodes.forEach((n) => dep(n.id, new Set()));
+    const dates = Array.from(new Set(nodes.map((n) => n.start))).sort();
+    const pos = new Map(), rowTops = [];
+    let y = head + 6;
+    for (const dte of dates) {
+      let units = 1;
+      lanes.forEach(([k], li) => {
+        const cell = nodes.filter((n) => n.start === dte && n.line === k)
+          .sort((a, b) => d3.ascending(depth.get(a.id), depth.get(b.id)) || d3.ascending(a.title, b.title));
+        cell.forEach((n, i) => pos.set(n.id, {x: laneX(li) + 26, y: y + ROW / 2 + 2 + i * ROW, r: rOf(n), lane: li}));
+        units = Math.max(units, cell.length);
+      });
+      rowTops.push([dte, y]);
+      y += units * ROW + 8;
+    }
+    let H = y + 6;
+    // "Ended up in" boxes, placed level with the work that feeds them
+    const px = W - PW - 4, prodPos = new Map();
+    const order = prods.map((p) => {
+      const ys = tmSources(G, p.id).map((n) => pos.get(n.id)).filter(Boolean).map((q) => q.y);
+      return {p, want: ys.length ? d3.mean(ys) : H, n: ys.length};
+    }).sort((a, b) => a.want - b.want);
+    let cur = head + 6;
+    for (const o of order) {
+      const h = 52 + Math.min(30, 3 * o.n);
+      const top = Math.max(cur, o.want - h / 2);
+      prodPos.set(o.p.id, {x: px, y: top, w: PW, h});
+      cur = top + h + 12;
+    }
+    H = Math.max(H, cur + 4);
+    el.style.width = W + 'px'; el.style.height = H + 'px';
+
+    // column titles stay at the top while the map scrolls; clicking one focuses that line of work
+    const hdr = document.createElement('div'); hdr.className = 'jb-tmhead'; hdr.style.width = W + 'px';
+    el.append(hdr);
+    // background: one tinted column per line of work, headings, day rows (every other week shaded)
+    lanes.forEach(([k, name], li) => {
+      const col = document.createElement('div'); col.className = 'jb-tmcol';
+      col.style.left = (laneX(li) + 2) + 'px'; col.style.width = (laneW - 4) + 'px';
+      col.style.background = 'color-mix(in srgb, ' + laneColor(k) + ' 9%, transparent)';
+      col.dataset.line = k;
+      el.append(col);
+      const h = document.createElement('button'); h.type = 'button'; h.className = 'jb-tmlane'; h.dataset.line = k;
+      const sw = document.createElement('i'); sw.style.background = laneColor(k);
+      const nm = document.createElement('span'); nm.textContent = name;
+      h.append(sw, nm);
+      h.title = 'Focus on ' + name + ' (click again for all lines)';
+      h.setAttribute('aria-pressed', window.jbLine === k ? 'true' : 'false');
+      h.style.left = laneX(li) + 'px'; h.style.width = laneW + 'px';
+      h.addEventListener('click', () => { window.jbLine = window.jbLine === k ? '' : k; dash.draw('tbfilters'); refilter(); refocus('#testmap .jb-tmlane[data-line="' + cssId(k) + '"]'); });
+      hdr.append(h);
+    });
+    if (prods.length) { const h = document.createElement('div'); h.className = 'jb-tmlane'; h.textContent = 'Ended up in'; h.style.left = px + 'px'; h.style.width = PW + 'px'; h.style.color = 'var(--color-fg)'; hdr.append(h); }
+    let lastYear = null;
+    const weekOf = (dte) => Math.floor((Date.parse(dte + 'T00:00:00Z') / 86400000 + 3) / 7);
+    rowTops.forEach(([dte, top], i) => {
+      const d = document.createElement('div'); d.className = 'jb-tmdate' + (weekOf(dte) % 2 ? ' alt' : '');
+      const yr = dte.slice(0, 4);
+      d.textContent = dayShort(dte) + (yr !== lastYear ? ' ' + yr : '');
+      lastYear = yr;
+      d.style.top = top + 'px'; d.style.width = (W - PW - gapP) + 'px';
+      d.style.height = ((i + 1 < rowTops.length ? rowTops[i + 1][1] : y) - top) + 'px';
+      el.append(d);
+    });
+
+    // links between work (behind the dots)
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('aria-hidden', 'true');
+    const flowG = document.createElementNS(NS, 'g'), edgeG = document.createElementNS(NS, 'g');
+    svg.append(flowG, edgeG);
+    el.append(svg);
+    const edgeEls = [], flowEls = [];
+    for (const n of nodes) for (const p of G.par(n)) {
+      const a = pos.get(p), b = pos.get(n.id);
+      if (!a || !b) continue;
+      const same = a.lane === b.lane, down = b.y > a.y, flat = Math.abs(b.y - a.y) < 4;
+      const x1 = a.x, y1 = flat ? a.y - a.r : down ? a.y + a.r : a.y - a.r, x2 = b.x, y2 = flat ? b.y - b.r - 1 : down ? b.y - b.r - 1 : b.y + b.r + 1;
+      let d;
+      if (flat) {
+        const lift = Math.min(34, 16 + Math.abs(x2 - x1) * 0.04);
+        d = 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 - lift) + ' ' + x2 + ',' + (y2 - lift) + ' ' + x2 + ',' + y2;
+      } else if (same) {
+        const bend = Math.min(22, 9 + Math.abs(y2 - y1) * 0.04);
+        d = 'M' + x1 + ',' + y1 + ' C' + (x1 - bend) + ',' + (y1 + (y2 - y1) * 0.3) + ' ' + (x2 - bend) + ',' + (y2 - (y2 - y1) * 0.3) + ' ' + x2 + ',' + y2;
+      } else {
+        const my = Math.max(18, Math.abs(y2 - y1) / 2) * (down ? 1 : -1);
+        d = 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + my) + ' ' + x2 + ',' + (y2 - my) + ' ' + x2 + ',' + y2;
+      }
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      path.style.stroke = same ? laneColor(n.line) : 'var(--color-fg-muted)';
+      path.style.strokeWidth = same ? 1.6 : 1.5;
+      path.setAttribute('class', 'jb-tmedge ' + (same && !flat ? 'same' : 'cross'));
+      edgeG.append(path);
+      edgeEls.push({from: p, to: n.id, path});
+    }
+
+    // dots with their labels
+    const tip = document.createElement('div'); tip.className = 'jb-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+    const nodeEls = new Map(), prodEls = new Map();
+    const applyDim = (set) => {
+      for (const [id, x] of nodeEls) x.classList.toggle('dim', !!set && !set.has(id));
+      for (const [id, x] of prodEls) x.classList.toggle('dim', !!set && !set.has(id));
+      for (const e of edgeEls.concat(flowEls)) {
+        const on = !!set && set.has(e.from) && set.has(e.to);
+        e.path.classList.toggle('on', on);
+        e.path.classList.toggle('dim', !!set && !on);
+      }
+    };
+    // at rest: the picked item and its history; else the picked line of work; else everything
+    const rest = () => {
+      const s = tmLight(G, window.jbTest || '');
+      if (s) return s;
+      if (!window.jbLine) return null;
+      const mine = nodes.filter((n) => n.line === window.jbLine).map((n) => n.id);
+      return mine.length ? tmAddProds(G, new Set(mine), mine) : null;
+    };
+    const place = (x0, y0, w0, h0) => {
+      tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = x0 + w0 / 2 - tw / 2; x = Math.max(4, Math.min(W - tw - 4, x));
+      let yy = y0 + h0 + 6; if (yy + th > H) yy = Math.max(4, y0 - th - 6);
+      tip.style.left = x + 'px'; tip.style.top = yy + 'px';
+    };
+    const tipLine = (k, v, max) => {
+      if (!v) return;
+      const line = document.createElement('div');
+      const kk = document.createElement('span'); kk.className = 'k'; kk.textContent = k + ': ';
+      const m = max || 240;
+      line.append(kk, v.length > m ? v.slice(0, m - 3) + '…' : v);
+      tip.append(line);
+    };
+    const tipHead = (title, st, words) => {
+      tip.replaceChildren();
+      const s = document.createElement('strong'); s.textContent = title; tip.append(s);
+      if (words) {
+        const line = document.createElement('div'); line.style.display = 'flex'; line.style.alignItems = 'center'; line.style.gap = '6px';
+        const dot = document.createElement('i'); dot.style.display = 'inline-block'; dot.style.width = '10px'; dot.style.height = '10px'; dot.style.boxSizing = 'border-box'; dot.style.border = '2px solid transparent'; dot.style.flex = 'none';
+        if (st) tmDot(dot, st, 'test', null); else { dot.style.background = 'var(--color-fg)'; dot.style.borderRadius = '2px'; }
+        line.append(dot, words); tip.append(line);
+      }
+    };
+    const pressed = () => G.mapKey(window.jbTest || '');
+    for (const n of nodes) {
+      const a = pos.get(n.id);
+      const L = tmLive(n, counts);
+      const st = boardOf(n, L);
+      const talk = talkOf.get(n.id) || [];
+      const tst = talk.map((x) => boardOf(x, tmLive(x, counts)));
+      const tw = tst.filter((s) => s === 'waiting').length, tr = tst.filter((s) => s === 'running').length;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tmnode';
+      b.dataset.board = st; b.dataset.id = n.id;
+      const hh = Math.max(a.r, 16);
+      b.style.left = (a.x - a.r) + 'px'; b.style.top = (a.y - hh) + 'px'; b.style.height = (2 * hh) + 'px';
+      b.style.maxWidth = (laneX(a.lane) + laneW - (a.x - a.r) - 4) + 'px';
+      b.setAttribute('aria-pressed', pressed() === n.id ? 'true' : 'false');
+      const dot = document.createElement('span'); dot.className = 'dot'; dot.style.width = dot.style.height = (2 * a.r) + 'px';
+      tmDot(dot, st, n.kind, L.c);
+      const lab = document.createElement('span'); lab.className = 'lab';
+      const t = document.createElement('span'); t.className = 't'; t.textContent = n.title;
+      const m = document.createElement('span'); m.className = 'm';
+      const meta = metaOf(n, st, L, G);
+      m.textContent = meta + (tw ? ' · ' + tw + ' waiting for you' : '');
+      lab.append(t, m);
+      b.append(dot, lab);
+      if (talk.length) {
+        const bd = document.createElement('span'); bd.className = 'jb-tmbadge'; bd.textContent = talk.length;
+        const bc = boardColor(tw ? 'waiting' : tr ? 'running' : 'done');
+        bd.style.background = 'color-mix(in srgb, ' + bc + ' 30%, var(--color-panel))'; bd.style.borderColor = bc;
+        bd.style.left = (2 * a.r - 5) + 'px'; bd.style.top = (hh - a.r - 7) + 'px';
+        b.style.gap = (talk.length > 9 ? 20 : 14) + 'px';
+        b.append(bd);
+      }
+      const talkWords = talk.length ? talk.length + (talk.length === 1 ? ' discussion' : ' discussions') + (tw ? ', ' + tw + ' waiting for you' : '') + (tr ? ', ' + tr + ' ongoing' : '') : '';
+      b.setAttribute('aria-label', n.title + ': ' + BOARD_WORDS[st] + '. ' + meta + (talkWords ? '. ' + talkWords : ''));
+      const show = () => {
+        applyDim(tmLight(G, n.id));
+        if (window.jbTestAt === 'map' && pressed() === n.id) { tip.hidden = true; return; }
+        tipHead(n.title, st, BOARD_WORDS[st] + ' · ' + meta);
+        if (n.summary) tipLine('In short', n.summary);
+        else { tipLine('Question', n.question); tipLine('Outcome', n.outcome); }
+        if (talk.length) tipLine(cap1(talkWords), talk.map((x, i) => x.title + ' (' + BOARD_WORDS[tst[i]].toLowerCase() + ')').join('; '), 320);
+        if (ids(n.parents).length) tipLine('Built on', ids(n.parents).map((q) => (byId.get(q) || {}).title || q).join('; '));
+        const r = reach.get(n.id) || 0;
+        if (r) tipLine('Later work built on it', String(r));
+        place(a.x - a.r, a.y - hh, Math.min(260, b.offsetWidth), 2 * hh);
+      };
+      const hide = () => { tip.hidden = true; applyDim(rest()); };
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+      b.addEventListener('pointerleave', hide);
+      b.addEventListener('focus', show); b.addEventListener('blur', hide);
+      b.addEventListener('click', () => { pick(n.id, 'map'); tip.hidden = true; if (!window.jbTest && b.matches(':hover')) show(); });
+      nodeEls.set(n.id, b);
+      el.append(b);
+    }
+
+    // "Ended up in" boxes and the links into them
+    for (const p of prods) {
+      const q = prodPos.get(p.id);
+      const src = tmSources(G, p.id).filter((n) => pos.get(n.id));
+      const all = G.fedBy.get(p.id) || [];
+      const cnt = {};
+      for (const n of all) { const k = boardOf(n, tmLive(n, counts)); cnt[k] = (cnt[k] || 0) + 1; }
+      const ps = String(p.status || '').toLowerCase();
+      const pst = /not sent|paused|waiting/.test(ps) ? 'waiting' : /in use|followed|adopted|done/.test(ps) ? 'adopted' : 'running';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tmprod'; b.dataset.id = p.id;
+      b.style.left = q.x + 'px'; b.style.top = q.y + 'px'; b.style.width = q.w + 'px'; b.style.height = q.h + 'px';
+      b.style.borderLeftColor = boardColor(pst);
+      b.setAttribute('aria-pressed', pressed() === p.id ? 'true' : 'false');
+      const t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
+      const m = document.createElement('span'); m.className = 'm';
+      const parts = ['adopted', 'running', 'waiting'].filter((k) => cnt[k]).map((k) => cnt[k] + ' ' + BOARD_WORDS[k].toLowerCase().replace('finished and ', ''));
+      m.textContent = (p.status || '') + (parts.length ? ' · ' + parts.join(', ') : '');
+      b.append(t, m);
+      b.setAttribute('aria-label', p.title + ', ' + (p.status || '') + (parts.length ? ': ' + parts.join(', ') : ''));
+      const show = () => {
+        applyDim(tmLight(G, p.id));
+        if (window.jbTestAt === 'map' && pressed() === p.id) { tip.hidden = true; return; }
+        tipHead(p.title, pst, (p.status || '') + ' · fed by ' + all.length + (all.length === 1 ? ' piece of work' : ' pieces of work'));
+        tipLine('What it is', p.question, 320);
+        tipLine('Fed by', all.map((n) => n.title).join('; '), 320);
+        place(q.x, q.y, q.w, q.h);
+      };
+      const hide = () => { tip.hidden = true; applyDim(rest()); };
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+      b.addEventListener('pointerleave', hide);
+      b.addEventListener('focus', show); b.addEventListener('blur', hide);
+      b.addEventListener('click', () => { pick(p.id, 'map'); tip.hidden = true; if (!window.jbTest && b.matches(':hover')) show(); });
+      prodEls.set(p.id, b);
+      el.append(b);
+      // links start where each label ends, so they never run over their own text
+      src.sort((u, v) => pos.get(u.id).y - pos.get(v.id).y).forEach((n, i) => {
+        const a = pos.get(n.id), nb = nodeEls.get(n.id);
+        const x1 = (a.x - a.r) + nb.offsetWidth + 6, y1 = a.y;
+        const x2 = q.x, y2 = q.y + 12 + (q.h - 24) * (src.length > 1 ? i / (src.length - 1) : 0.5);
+        const dx = Math.max(24, (x2 - x1) * 0.5);
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2);
+        path.style.stroke = boardColor(boardOf(n, tmLive(n, counts)));
+        path.style.strokeWidth = 2.2;
+        path.setAttribute('class', 'jb-tmflow');
+        flowG.append(path);
+        flowEls.push({from: n.id, to: p.id, path});
+      });
+    }
+    window.jbTmSync = () => {
+      const k = pressed();
+      for (const [id, x] of nodeEls) x.setAttribute('aria-pressed', id === k ? 'true' : 'false');
+      for (const [id, x] of prodEls) x.setAttribute('aria-pressed', id === k ? 'true' : 'false');
+      el.querySelectorAll('.jb-tmcol').forEach((c) => c.classList.toggle('dim', !!window.jbLine && c.dataset.line !== window.jbLine));
+      hdr.querySelectorAll('button.jb-tmlane').forEach((h) => h.setAttribute('aria-pressed', window.jbLine === h.dataset.line ? 'true' : 'false'));
+      applyDim(rest());
+      // the picked item's details, in a card beside it
+      let r = null;
+      if (k && pos.get(k) && nodeEls.get(k)) { const a = pos.get(k), hh = Math.max(a.r, 16); r = {x: a.x - a.r, y: a.y - hh, w: Math.min(nodeEls.get(k).offsetWidth, laneW - 20), h: 2 * hh}; }
+      else if (k && prodPos.get(k)) { const q = prodPos.get(k); r = {x: q.x, y: q.y, w: q.w, h: q.h}; }
+      pinAt(el, 'map', r);
+    };
+    window.jbTmSync();
+    el.append(tip);
+    // Escape closes the map's tooltip (one listener for the page, whatever the number of redraws)
+    window.jbTmEsc = () => { if (!tip.hidden) { tip.hidden = true; applyDim(rest()); } };
+    if (!window.jbTmEscOn) { window.jbTmEscOn = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.jbTmEsc) window.jbTmEsc(); }); }
+  });
+
+  // results of a test's fits as a small table: one row per group, one column per label
+  const resultsTable = (n, fits) => {
+    const mine = fits.filter((f) => f.project === n.live);
+    if (!mine.length || mine.length > 60 || !mine.some((f) => f.result != null || f.value_now != null)) return null;
+    const groups = Array.from(new Set(mine.map((f) => f.group || '—'))).sort(d3.ascending);
+    const labels = Array.from(new Set(mine.map((f) => f.label || f.fit))).sort((a, b) => d3.ascending(a.length, b.length) || d3.ascending(a, b));
+    if (labels.length > 8) return null;
+    const label = (mine.find((f) => f.result_label) || {}).result_label || 'Result';
+    const wrap = document.createElement('div'); wrap.className = 'jb-rwrap';
+    const tbl = document.createElement('table'); tbl.className = 'jb-table jb-rtable';
+    const thead = document.createElement('thead'), hr = document.createElement('tr');
+    const th0 = document.createElement('th'); th0.textContent = 'Group'; hr.append(th0);
+    for (const c of labels) { const th = document.createElement('th'); th.textContent = c; hr.append(th); }
+    thead.append(hr);
+    const tb = document.createElement('tbody');
+    for (const g of groups) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th'); th.scope = 'row'; th.textContent = g; tr.append(th);
+      for (const c of labels) {
+        const td = document.createElement('td');
+        const f = mine.find((x) => (x.group || '—') === g && (x.label || x.fit) === c);
+        if (!f) td.textContent = '—';
+        else {
+          const line = document.createElement('span'); line.className = 'v';
+          const v = document.createElement('b'); v.textContent = f.result != null ? fmtVal(f.result) : f.value_now != null ? fmtVal(f.value_now) : '—';
+          const e = document.createElement('span'); e.className = 'q';
+          const k = window.jb.tileKey(f);
+          e.textContent = k === 'finished' ? '' : ' · ' + (f.result == null && f.value_now != null ? 'so far, ' : '') + window.jb.STATE_WORDS[k].toLowerCase();
+          line.append(v, e); td.append(line);
+        }
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    tbl.append(thead, tb);
+    const cap = document.createElement('p'); cap.className = 'jb-note';
+    cap.textContent = label + ' of each fit; a fit that is still running shows its value so far.';
+    wrap.append(tbl, cap);
+    return wrap;
+  };
+
+  // details of the picked item, under the board or under the map (where it was picked).
+  // While a source reloads the panel keeps using its last rows, so it does not close and jump.
+  const jbLast = {};
+  const rowsOf = (d, k) => d.status === 'ok' && Array.isArray(d.data) ? (jbLast[k] = d.data) : d.status === 'loading' ? (jbLast[k] || []) : [];
+  const renderDetail = (el, atIn) => {
+    const at = atIn || el.dataset.panel || 'board';
+    const T = dash.data('tests'), F = dash.data('fit_counts'), FI = dash.data('fits');
+    if (T.status === 'loading' && !jbLast.tests) return;
+    const hint = document.getElementById('tm-hint');
+    const G = tmGraph(rowsOf(T, 'tests'));
+    const n = window.jbTest ? G.byId.get(window.jbTest) : null;
+    if (at === 'map' && hint) hint.hidden = !!n && window.jbTestAt === 'map';
+    el.replaceChildren();
+    if (!n || window.jbTestAt !== at) return;
+    const counts = rowsOf(F, 'fit_counts');
+    const fits = rowsOf(FI, 'fits');
+    const card = document.createElement('div'); card.className = 'jb-card';
+    const head = document.createElement('div'); head.className = 'jb-detail-head';
+    const h = document.createElement('h3'); h.tabIndex = -1; h.textContent = n.title;
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'jb-btn'; close.textContent = 'Close';
+    close.addEventListener('click', () => {
+      const id = window.jbTest, k = G.mapKey(id);
+      window.jbTest = null; syncPick();
+      refocus(at === 'board' ? '#board .jb-bcard[data-id="' + cssId(id) + '"]' : at === 'timeline' ? '#worktl [data-id="' + cssId(id) + '"]' : '#testmap [data-id="' + cssId(k || id) + '"]');
+    });
+    head.append(h, close);
+    const dl = document.createElement('dl'); dl.className = 'jb-dl';
+    const row = (k, v) => { if (v == null || v === '') return null; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(v); dl.append(dt, dd); return dd; };
+    const stDot = (st, kind) => { const d = document.createElement('i'); d.className = 'dot'; d.style.display = 'inline-block'; d.style.width = d.style.height = '10px'; d.style.boxSizing = 'border-box'; d.style.border = '2px solid transparent'; d.style.flex = 'none'; tmDot(d, st, kind || 'test', null); return d; };
+    const chipsFor = (list) => {
+      const box = document.createElement('div'); box.className = 'jb-chips';
+      for (const id of list) {
+        const x = G.byId.get(id); if (!x) continue;
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'jb-btn jb-chipbtn';
+        if (x.kind !== 'product') bt.append(stDot(boardOf(x, tmLive(x, counts)), x.kind));
+        bt.append(x.title);
+        bt.addEventListener('click', () => tmSelect(id));
+        box.append(bt);
+      }
+      return box.childNodes.length ? box : null;
+    };
+    const folderRow = (f) => {
+      if (!f) return;
+      const pr = document.createElement('div'); pr.className = 'jb-path';
+      const code = document.createElement('code'); code.textContent = f;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jb-btn'; btn.textContent = 'Copy';
+      btn.addEventListener('click', () => {
+        const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+        const sel = () => { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        try { navigator.clipboard.writeText(f).then(done, sel); } catch (e) { sel(); }
+      });
+      pr.append(code, btn); row('Folder', pr);
+    };
+    const reportRow = (u) => { if (u && /^https?:\/\//.test(u)) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the report page ↗'; a.style.color = 'var(--color-fg)'; row('Report', a); } };
+    const statusRow = (st, words) => { const s = document.createElement('span'); s.className = 'jb-stline'; s.append(stDot(st, 'test'), words); row('Status', s); };
+    if (n.kind === 'product') {
+      row('What it is', n.question);
+      row('Status', n.status);
+      const src = G.fedBy.get(n.id) || [];
+      for (const [k, words] of BOARD) {
+        const chips = chipsFor(src.filter((x) => boardOf(x, tmLive(x, counts)) === k).map((x) => x.id));
+        if (chips) row(words, chips);
+      }
+      reportRow(n.report);
+      folderRow(n.folder);
+      card.append(head, dl); el.append(card);
+      return;
+    }
+    const L = tmLive(n, counts), c = L.c;
+    const st = boardOf(n, L);
+    const used = chipsFor(G.uses(n));
+    const talk = (G.talkOf.get(n.id) || []).slice().sort((a, b) => d3.ascending(a.start, b.start));
+    if (n.kind === 'discussion') {
+      const d = daysOpen(n.start);
+      statusRow(st, BOARD_WORDS[st] + (st === 'waiting' ? ' · open ' + d + (d === 1 ? ' day' : ' days') : ''));
+      row('In short', n.summary);
+      row('Raised', (n.raised_by === 'user' ? 'By you' : n.raised_by === 'claude' ? 'By Claude' : 'In the session') + ', ' + day(n.start) + (n.updated && n.updated !== n.start ? '; last word ' + day(n.updated) : ''));
+      const hostId = G.host(n);
+      if (hostId) row('About', chipsFor([hostId]));
+      const other = chipsFor(ids(n.parents).filter((p) => p !== hostId));
+      if (other) row('Built on', other);
+      const led = chipsFor(G.items.filter((x) => ids(x.parents).includes(n.id)).map((x) => x.id));
+      if (led) row('Led to', led);
+      row('What was asked', n.question);
+      row(st === 'waiting' || st === 'running' ? 'Where it stands' : 'What was decided', n.outcome || (st === 'waiting' ? 'Waiting for your answer.' : null));
+      if (used) row('Ended up in', used);
+      row('Line of work', laneName(n.line));
+      row(JB.claude ? 'Claude session' : 'Session', n.session);
+      row('From the session', n.evidence);
+      card.append(head, dl); el.append(card);
+      return;
+    }
+    statusRow(st, BOARD_WORDS[st]);
+    if (c) row('Progress', fmtInt(c.finished) + ' of ' + fmtInt(c.total) + ' fits finished' + (c.results ? ', ' + fmtInt(c.results) + ' in results stage' : '') +
+      (c.running ? ', ' + fmtInt(c.running) + ' running' : '') + (c.waiting ? ', ' + fmtInt(c.waiting) + ' waiting' : '') + (c.stopped ? ', ' + fmtInt(c.stopped) + ' stopped without result' : ''));
+    if ((n.jobs_running || n.jobs_waiting) && !n.end) row('Jobs now', jobsN(n.jobs_running || 0) + ' running and ' + fmtInt(n.jobs_waiting || 0) + ' waiting');
+    if (n.live) { const tb = resultsTable(n, fits); if (tb) row('Results so far', tb); }
+    if (st === 'adopted' || st === 'done') row('Where it went', IMPACT_WORDS[impactOf(n, L.status)] + (n.impact_note ? '. ' + n.impact_note : ''));
+    else if (n.impact_note) row('Where it went', n.impact_note);
+    if (used) row('Ended up in', used);
+    if (talk.length) row(talk.length === 1 ? 'Discussion' : 'Discussions', chipsFor(talk.map((x) => x.id)));
+    row('Question', n.question);
+    row('Outcome', n.outcome || (st === 'running' ? 'Not known yet.' : null));
+    row('Kind', KIND_WORDS[n.kind] || n.kind);
+    row('Line of work', laneName(n.line));
+    row('Dates', span(n) + (!n.end && st === 'running' ? ', still running' : ''));
+    const parents = chipsFor(ids(n.parents));
+    if (parents) { row('Built on', parents); if (n.relation) row('How', n.relation); }
+    const after = chipsFor(G.kids.get(n.id) || []);
+    if (after) row('Led to', after);
+    const r = G.reach.get(n.id) || 0;
+    if (r) row('Later work built on it', fmtInt(r) + (r === 1 ? ' piece, directly or through others' : ' pieces, directly or through others'));
+    row(JB.claude ? 'Claude session' : 'Session', n.session);
+    reportRow(n.report);
+    folderRow(n.folder);
+    row(JB.scheduler + ' job names', n.jobs_prefix ? n.jobs_prefix + '…' : null);
+    row('From the notes', ids(n.source).join(', '));
+    if (n.auto) row('Note', 'The board found these jobs by name; no registry item describes them yet. Add one' + (JB.claude ? ', or ask Claude to.' : '.'));
+    if (n.live) {
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'jb-btn'; go.textContent = 'Show every fit';
+      go.addEventListener('click', () => { window.jbSetTab(n.live); const t = document.getElementById('fits'); if (t) t.scrollIntoView({behavior: smooth(), block: 'start'}); });
+      row('Fits', go);
+    }
+    card.append(head, dl); el.append(card);
+  };
+  window.jbRenderDetail = renderDetail;
+  dash.draw('testdetail', (el) => renderDetail(el));
+  if (window.jbTmSync) window.jbTmSync();
+  if (window.jbTlSync) window.jbTlSync();
+  if (window.jbBdSync) window.jbBdSync();
+
+  // ---------- map finder: jump to any item and open its card
+  dash.draw('tmfind', (el) => {
+    const T = dash.data('tests');
+    if (T.status !== 'ok') return;
+    const G = tmGraph(T.data);
+    el.replaceChildren();
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'a test, decision or discussion…'; el.append(o0);
+    for (const [k, name] of TM_LANES) {
+      const list = G.items.filter((n) => n.line === k).sort((a, b) => d3.descending(a.start, b.start) || d3.ascending(a.title, b.title));
+      if (!list.length) continue;
+      const og = document.createElement('optgroup'); og.label = name;
+      for (const n of list) { const o = document.createElement('option'); o.value = n.id; o.textContent = (n.kind === 'discussion' ? '💬 ' : '') + n.title + ' · ' + dayShort(n.start); og.append(o); }
+      el.append(og);
+    }
+    if (!el.dataset.on) {
+      el.dataset.on = '1';
+      el.addEventListener('change', () => {
+        const id = el.value; if (!id) return;
+        window.jbTest = id; window.jbTestAt = 'map'; window.jbPinScroll = true;
+        syncPick();
+        el.value = '';
+        refocus('.jb-detail[data-panel="map"] h3');
+      });
+    }
+  });
+
+  // ---------- C. timeline: one bar per item, from start to end; open ones reach today
+  window.jbTlOpenOnly = window.jbTlOpenOnly || false;
+  dash.draw('worktl', (el) => {
+    const T = dash.data('tests'), F = dash.data('fit_counts');
+    if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (T.status !== 'ok') { el.textContent = T.status === 'error' ? 'The test history did not load.' : '—'; return; }
+    const counts = F.status === 'ok' && Array.isArray(F.data) ? F.data : [];
+    const G = tmGraph(T.data);
+    const stOf = new Map(G.items.map((n) => [n.id, boardOf(n, tmLive(n, counts))]));
+    const isOpen = (n) => ['waiting', 'running'].includes(stOf.get(n.id));
+    const show = (n) => keep(n) && (!window.jbTlOpenOnly || isOpen(n));
+    // the toggle: all work, or only what is open
+    const bar = document.createElement('div'); bar.className = 'jb-tlbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Show');
+    for (const [v, label] of [[false, 'Everything'], [true, 'Only open work']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tbchip'; b.textContent = label;
+      b.setAttribute('aria-pressed', String(window.jbTlOpenOnly === v));
+      b.addEventListener('click', () => { window.jbTlOpenOnly = v; dash.draw('worktl'); refocus('#worktl .jb-tlbar button[aria-pressed="true"]'); });
+      bar.append(b);
+    }
+    el.append(bar);
+    const t = (s) => Date.parse(String(s).slice(0, 10) + 'T00:00:00Z');
+    const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const shown = G.items.filter(show);
+    if (!shown.length) { const p = document.createElement('p'); p.className = 'jb-note'; p.textContent = 'Nothing to show with these filters.'; el.append(p); return; }
+    const d0 = d3.min(shown, (n) => t(n.start)) - 86400000, d1 = today + 2 * 86400000;
+    const pct = (v) => (100 * (v - d0) / (d1 - d0));
+    const endOf = (n) => {
+      if (isOpen(n)) return today + 86400000;
+      const e = n.end || n.updated || n.start;
+      return Math.max(t(e), t(n.start)) + 86400000;
+    };
+    const scroll = document.createElement('div'); scroll.className = 'jb-tlscroll';
+    const tl = document.createElement('div'); tl.className = 'jb-tl';
+    scroll.append(tl); el.append(scroll);
+    // week lines and today, in every track
+    const ticks = [];
+    for (let v = d0 + 86400000; v <= d1; v += 86400000) if (new Date(v).getUTCDay() === 1) ticks.push(v);
+    const decorate = (track, axis) => {
+      for (const v of ticks) {
+        const x = document.createElement('i'); x.className = 'jb-tltick'; x.style.left = pct(v) + '%';
+        if (axis) { const s = document.createElement('span'); s.textContent = d3.utcFormat('%-d %b')(new Date(v)); x.append(s); }
+        track.append(x);
+      }
+      const td = document.createElement('i'); td.className = 'jb-tltoday'; td.style.left = pct(today + 43200000) + '%';
+      if (axis) { const s = document.createElement('span'); s.textContent = 'today'; td.append(s); }
+      track.append(td);
+    };
+    const axis = document.createElement('div'); axis.className = 'jb-tlaxis';
+    const a0 = document.createElement('span'); a0.textContent = 'Line of work and item';
+    const at = document.createElement('div'); at.className = 'jb-tltrack'; decorate(at, true);
+    axis.append(a0, at); tl.append(axis);
+    const tip = document.createElement('div'); tip.className = 'jb-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+    const rowEls = new Map();
+    const addRow = (n, sub) => {
+      const st = stOf.get(n.id), L = tmLive(n, counts);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tlrow' + (sub ? ' sub' : ''); b.dataset.id = n.id; b.dataset.board = st;
+      b.setAttribute('aria-pressed', window.jbTest === n.id && window.jbTestAt === 'timeline' ? 'true' : 'false');
+      const lab = document.createElement('span'); lab.className = 'lab';
+      const dot = document.createElement('i'); dot.className = 'dot'; tmDot(dot, st, n.kind, L.c); dot.style.animation = 'none';
+      const nm = document.createElement('span'); nm.textContent = n.title;
+      lab.append(dot, nm);
+      const track = document.createElement('span'); track.className = 'jb-tltrack';
+      decorate(track, false);
+      const bb = document.createElement('i'); bb.className = 'jb-tlb' + (isOpen(n) ? ' open' : '');
+      const x0 = pct(t(n.start)), x1 = pct(endOf(n));
+      bb.style.left = x0 + '%'; bb.style.width = Math.max(0.4, x1 - x0) + '%';
+      bb.style.background = boardColor(st); bb.style.color = boardColor(st);
+      track.append(bb);
+      b.append(lab, track);
+      const meta = metaOf(n, st, L, G);
+      b.setAttribute('aria-label', n.title + ': ' + BOARD_WORDS[st] + '. ' + span(n) + '. ' + meta);
+      const showTip = () => {
+        if (window.jbTestAt === 'timeline' && window.jbTest === n.id) { tip.hidden = true; return; }
+        tip.replaceChildren();
+        const s = document.createElement('strong'); s.textContent = n.title; tip.append(s);
+        const l1 = document.createElement('div'); l1.textContent = (KIND_WORDS[n.kind] || 'Test') + ' · ' + BOARD_WORDS[st] + ' · ' + meta; tip.append(l1);
+        const l2 = document.createElement('div'); l2.className = 'k'; l2.textContent = dayShort(n.start) + (isOpen(n) ? ' until today' : ' to ' + dayShort(n.end || n.updated || n.start)); tip.append(l2);
+        const txt = n.summary || n.outcome || n.question;
+        if (txt) { const l3 = document.createElement('div'); l3.textContent = txt.length > 260 ? txt.slice(0, 257) + '…' : txt; tip.append(l3); }
+        tip.hidden = false;
+        const W = tl.offsetWidth, tw = tip.offsetWidth;
+        const x = Math.max(4, Math.min(W - tw - 4, track.offsetLeft + bb.offsetLeft));
+        tip.style.left = x + 'px'; tip.style.top = (b.offsetTop + b.offsetHeight + 2) + 'px';
+      };
+      const hide = () => { tip.hidden = true; };
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showTip(); });
+      b.addEventListener('pointerleave', hide);
+      b.addEventListener('focus', showTip); b.addEventListener('blur', hide);
+      b.addEventListener('click', () => { pick(n.id, 'timeline'); tip.hidden = true; });
+      rowEls.set(n.id, {b, track, bb});
+      tl.append(b);
+    };
+    for (const [k, name] of TM_LANES) {
+      const tops = G.items.filter((n) => n.line === k && !G.host(n)).sort((a, b) => d3.ascending(a.start, b.start) || d3.ascending(a.title, b.title));
+      const blocks = tops.map((n) => ({n, talk: (G.talkOf.get(n.id) || []).filter(show).sort((a, b) => d3.ascending(a.start, b.start))}))
+        .filter((x) => show(x.n) || x.talk.length);
+      if (!blocks.length) continue;
+      const all = blocks.flatMap((x) => (show(x.n) ? [x.n] : []).concat(x.talk));
+      const nw = all.filter((n) => stOf.get(n.id) === 'waiting').length, nr = all.filter((n) => stOf.get(n.id) === 'running').length;
+      const g = document.createElement('div'); g.className = 'jb-tlgrp'; g.style.setProperty('--lane', laneColor(k));
+      const gs = document.createElement('span'); const gi = document.createElement('i'); const ge = document.createElement('em');
+      ge.textContent = fmtInt(all.length) + (nw ? ' · ' + nw + ' waiting for you' : '') + (nr ? ' · ' + nr + ' ongoing' : '');
+      gs.append(gi, name, ge);
+      const gt = document.createElement('div'); gt.className = 'jb-tltrack'; decorate(gt, false);
+      g.append(gs, gt); tl.append(g);
+      for (const x of blocks) {
+        if (show(x.n)) addRow(x.n, false);
+        else addRow(x.n, false), rowEls.get(x.n.id).b.style.opacity = '0.55';
+        for (const d of x.talk) addRow(d, true);
+      }
+    }
+    tl.append(tip);
+    window.jbTlSync = () => {
+      for (const [id, x] of rowEls) x.b.setAttribute('aria-pressed', window.jbTest === id && window.jbTestAt === 'timeline' ? 'true' : 'false');
+      const x = window.jbTestAt === 'timeline' && window.jbTest ? rowEls.get(window.jbTest) : null;
+      pinAt(tl, 'timeline', x ? {x: x.track.offsetLeft + x.bb.offsetLeft, y: x.b.offsetTop, w: x.bb.offsetWidth, h: x.b.offsetHeight} : null);
+    };
+    window.jbTlSync();
+  });
+
+  // ---------- D. threads: each line of work as a list, discussions under the test they are about
+  window.jbThOpen = window.jbThOpen || new Set();
+  window.jbThMore = window.jbThMore || {};
+  const RANK = {waiting: 0, running: 1, adopted: 2, done: 3, stopped: 4};
+  dash.draw('threads', (el) => {
+    const T = dash.data('tests'), F = dash.data('fit_counts');
+    if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (T.status !== 'ok') { el.textContent = T.status === 'error' ? 'The test history did not load.' : '—'; return; }
+    const counts = F.status === 'ok' && Array.isArray(F.data) ? F.data : [];
+    const G = tmGraph(T.data);
+    const stOf = new Map(G.items.map((n) => [n.id, boardOf(n, tmLive(n, counts))]));
+    const latest = (n) => n.updated || n.end || n.start || '';
+    // remember what is open, so a refresh of the data keeps it
+    const remember = (d, key) => {
+      d.open = window.jbThOpen.has(key);
+      d.addEventListener('toggle', () => { if (d.open) window.jbThOpen.add(key); else window.jbThOpen.delete(key); });
+    };
+    const dlOf = (rows) => {
+      const dl = document.createElement('dl'); dl.className = 'jb-dl';
+      for (const [k, v] of rows) {
+        if (v == null || v === '') continue;
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(v);
+        dl.append(dt, dd);
+      }
+      return dl;
+    };
+    const item = (n, talk, ctx) => {
+      const st = stOf.get(n.id), L = tmLive(n, counts);
+      const li = document.createElement('li');
+      const d = document.createElement('details'); d.className = 'jb-thitem' + (ctx ? ' ctx' : ''); d.dataset.board = st; d.dataset.id = n.id;
+      d.style.setProperty('--lane', laneColor(n.line));
+      const sm = document.createElement('summary');
+      const dot = document.createElement('i'); dot.className = 'dot'; tmDot(dot, st, n.kind, L.c); dot.style.animation = 'none';
+      const tt = document.createElement('span'); tt.className = 't'; tt.textContent = n.title;
+      const m = document.createElement('span'); m.className = 'm';
+      const tw = talk.filter((x) => stOf.get(x.id) === 'waiting').length, tr = talk.filter((x) => stOf.get(x.id) === 'running').length;
+      m.append((KIND_WORDS[n.kind] || 'Test') + ' · ' + BOARD_WORDS[st] + ' · ' + metaOf(n, st, L, G));
+      if (talk.length) {
+        m.append(' · ');
+        const b = document.createElement('b'); b.textContent = talk.length + (talk.length === 1 ? ' discussion' : ' discussions');
+        m.append(b, (tw ? ', ' + tw + ' waiting for you' : '') + (tr ? ', ' + tr + ' ongoing' : ''));
+      }
+      sm.append(dot, tt, m);
+      d.append(sm);
+      remember(d, n.id);
+      const body = document.createElement('div'); body.className = 'jb-thbody';
+      const used = G.uses(n).map((q) => (G.byId.get(q) || {}).title || q).join(', ');
+      const open = st === 'waiting' || st === 'running';
+      if (n.kind === 'discussion') {
+        body.append(dlOf([
+          ['In short', n.summary],
+          ['What was asked', n.question],
+          [open ? 'Where it stands' : 'What was decided', n.outcome],
+          ['Ended up in', used],
+          ['Raised', (n.raised_by === 'user' ? 'By you' : n.raised_by === 'claude' ? 'By Claude' : 'In the session') + ', ' + day(n.start) + (n.updated && n.updated !== n.start ? '; last word ' + day(n.updated) : '')],
+          [JB.claude ? 'Claude session' : 'Session', n.session],
+          ['From the session', n.evidence]
+        ]));
+      } else {
+        const c = L.c;
+        body.append(dlOf([
+          ['Progress', c ? fmtInt(c.finished) + ' of ' + fmtInt(c.total) + ' fits finished' + (c.results ? ', ' + fmtInt(c.results) + ' in results stage' : '') : null],
+          ['Question', n.question],
+          ['Outcome', n.outcome],
+          ['Where it went', st === 'adopted' || st === 'done' ? IMPACT_WORDS[impactOf(n, L.status)] + (n.impact_note ? '. ' + n.impact_note : '') : n.impact_note],
+          ['Ended up in', used],
+          ['Dates', span(n)],
+          [JB.claude ? 'Claude session' : 'Session', n.session]
+        ]));
+      }
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'jb-btn'; go.textContent = 'Show on the map';
+      go.addEventListener('click', () => {
+        const f = document.getElementById('fold-map'); if (f && !f.open) f.open = true;
+        window.jbTest = n.id; window.jbTestAt = 'map'; window.jbPinScroll = true;
+        requestAnimationFrame(() => { syncPick(); refocus('.jb-detail[data-panel="map"] h3'); });
+      });
+      body.append(go);
+      if (talk.length) {
+        const ul = document.createElement('ul'); ul.className = 'jb-thlist';
+        for (const x of talk) ul.append(item(x, [], false));
+        body.append(ul);
+      }
+      d.append(body);
+      li.append(d);
+      return li;
+    };
+    let any = false;
+    for (const [k, name] of TM_LANES) {
+      const tops = G.items.filter((n) => n.line === k && !G.host(n));
+      const blocks = tops.map((n) => {
+        const talk = (G.talkOf.get(n.id) || []).filter(keep).sort((a, b) => d3.ascending(RANK[stOf.get(a.id)], RANK[stOf.get(b.id)]) || d3.descending(latest(a), latest(b)));
+        const self = keep(n);
+        const rank = Math.min(self ? RANK[stOf.get(n.id)] : 9, ...talk.map((x) => RANK[stOf.get(x.id)]));
+        const when = d3.max([self ? latest(n) : ''].concat(talk.map(latest)));
+        return {n, talk, self, rank, when};
+      }).filter((x) => x.self || x.talk.length)
+        .sort((a, b) => d3.ascending(a.rank, b.rank) || d3.descending(a.when, b.when) || d3.ascending(a.n.title, b.n.title));
+      if (!blocks.length) continue;
+      any = true;
+      const all = blocks.flatMap((x) => (x.self ? [x.n] : []).concat(x.talk));
+      const nw = all.filter((n) => stOf.get(n.id) === 'waiting').length, nr = all.filter((n) => stOf.get(n.id) === 'running').length;
+      const g = document.createElement('details'); g.className = 'jb-thgroup'; g.style.setProperty('--lane', laneColor(k));
+      const gk = 'line:' + k;
+      if (!window.jbThOpen.has('init:' + gk)) { window.jbThOpen.add('init:' + gk); window.jbThOpen.add(gk); }
+      remember(g, gk);
+      const gs = document.createElement('summary');
+      const ge = document.createElement('em');
+      ge.textContent = fmtInt(all.length) + ' items' + (nw ? ' · ' + nw + ' waiting for you' : '') + (nr ? ' · ' + nr + ' ongoing' : '') + ' · ' + fmtInt(all.length - nw - nr) + ' closed';
+      gs.append(name, ge);
+      g.append(gs);
+      const ul = document.createElement('ul'); ul.className = 'jb-thlist';
+      const openBlocks = blocks.filter((x) => x.rank <= 1), closed = blocks.filter((x) => x.rank > 1);
+      const CAP = 5;
+      const showClosed = window.jbThMore[k] ? closed : closed.slice(0, CAP);
+      for (const x of openBlocks.concat(showClosed)) ul.append(item(x.n, x.talk, !x.self));
+      g.append(ul);
+      if (closed.length > CAP) {
+        const more = document.createElement('button'); more.type = 'button'; more.className = 'jb-btn jb-thmore';
+        more.textContent = window.jbThMore[k] ? 'Show only the latest ' + CAP + ' closed' : 'Show all ' + fmtInt(closed.length) + ' closed';
+        more.setAttribute('aria-expanded', window.jbThMore[k] ? 'true' : 'false');
+        more.addEventListener('click', () => { window.jbThMore[k] = !window.jbThMore[k]; dash.draw('threads'); refocus('#threads .jb-thgroup[data-line="' + cssId(k) + '"] .jb-thmore'); });
+        g.append(more);
+      }
+      g.dataset.line = k;
+      el.append(g);
+    }
+    if (!any) { const p = document.createElement('p'); p.className = 'jb-note'; p.textContent = 'Nothing to show with these filters.'; el.append(p); }
+  });
+})();
+</script>
