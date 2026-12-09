@@ -7,7 +7,7 @@ decisions still wait for you and what led to what.
 ## Install
 
 ```
-/plugin marketplace add <git URL or local path of this repository>
+/plugin marketplace add jinglinzhao/jobboard-kit
 /plugin install jobboard@jobboard-kit
 ```
 

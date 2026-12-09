@@ -20,7 +20,7 @@ It is three small things:
 ## Try it (one minute, no cluster needed)
 
 ```bash
-git clone <this repository> jobboard-kit
+git clone https://github.com/jinglinzhao/jobboard-kit.git
 python3 jobboard-kit/plugin/bin/jobboard demo ~/jobboard-demo
 ```
 
@@ -51,7 +51,7 @@ Python 3.8 or newer; 3.11 or newer to read `jobboard.toml` (with older Python, w
 This repository is also a Claude Code plugin marketplace:
 
 ```
-/plugin marketplace add <git URL or path of this repository>
+/plugin marketplace add jinglinzhao/jobboard-kit
 /plugin install jobboard@jobboard-kit
 /jobboard:setup
 ```
