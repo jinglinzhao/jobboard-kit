@@ -82,6 +82,7 @@
 .jb-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
 .jb-table td { padding: 5px 10px; border-bottom: 1px solid color-mix(in srgb, var(--color-border-line) 60%, transparent); white-space: nowrap; }
 .jb-table td.num, .jb-table th.num { text-align: right; }
+.jb-table td.jb-low { color: color-mix(in srgb, var(--color-warn) 70%, var(--color-fg)); font-weight: var(--cds-font-weight-medium); }
 .jb-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--color-border-line); }
 .jb-filter { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; font-size: var(--cds-font-size-caption); }
 .jb-foot summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -145,16 +146,10 @@
 .jb-rtable .v b { font-weight: var(--cds-font-weight-medium); }
 .jb-rtable .q { color: var(--color-fg-muted); }
 
-/* the map: time runs down, lines of work are tinted columns, the right column is where the work ended up */
-.jb-tmscroll { overflow: auto; max-height: 80vh; overscroll-behavior: contain; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
+/* the map as graft lanes: time runs left to right, one trunk per place where work ended up, its box on the right */
+.jb-tmscroll { overflow: auto; scroll-padding-top: 44px; max-height: 80vh; overscroll-behavior: contain; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
 .jb-tm { position: relative; min-height: 320px; }
 .jb-tm svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
-.jb-tmlane { position: absolute; top: 0; height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jb-tmlane i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
-.jb-tmlane span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.jb-tmcol { position: absolute; top: 4px; bottom: 4px; border-radius: 8px; }
-.jb-tmcol.dim { opacity: 0.35; }
-.jb-tmdate { position: absolute; left: 0; padding: 6px 8px 0; font-size: 11px; color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; box-sizing: border-box; border-top: 1px solid color-mix(in srgb, var(--color-border-line) 50%, transparent); }
 .jb-tmnode { position: absolute; display: flex; align-items: center; gap: 7px; padding: 0 4px 0 0; margin: 0; border: 0; border-radius: 6px; background: none; color: var(--color-fg); font: inherit; text-align: left; cursor: pointer; z-index: 2; box-sizing: border-box; }
 .jb-tmnode .dot { flex: none; box-sizing: border-box; border: 2px solid transparent; }
 .jb-tmnode .lab { min-width: 0; display: flex; flex-direction: column; line-height: 1.22; text-shadow: 0 0 2px var(--color-panel), 0 0 4px var(--color-panel), 0 0 6px var(--color-panel); }
@@ -176,6 +171,31 @@
 .jb-tmedge.cross, .jb-tmflow { opacity: 0; }
 .jb-tmedge.on, .jb-tmflow.on { opacity: 0.9; }
 .jb-tmedge.same.dim { opacity: 0.07; }
+.jb-gl .jb-tmnode { align-items: flex-start; gap: 6px; padding: 2px 4px 0 0; }
+.jb-gl .jb-tmnode .dot { margin-top: 2px; }
+.jb-gl .jb-tmnode .lab { line-height: 15px; }
+.jb-gl .jb-tmnode .lab { flex: 0 1 auto; min-width: 0; flex-direction: row; align-items: baseline; gap: 5px; overflow: hidden; text-shadow: 0 0 2px var(--color-panel), 0 0 3px var(--color-panel), 0 0 4px var(--color-panel); }
+.jb-gl .jb-tmnode .t { flex: 0 1 auto; min-width: 0; }
+.jb-gl .jb-tmnode .m { flex: none; }
+.jb-gl .jb-tmnode.flip { flex-direction: row-reverse; padding: 2px 0 0 4px; }
+.jb-gl .jb-tmnode.flip .lab { justify-content: flex-end; }
+.jb-gl .jb-tmnode:hover .t { text-decoration-line: underline; text-underline-offset: 2px; }
+.jb-gl .jb-tmnode[data-board="stopped"]:hover .t { text-decoration-line: underline line-through; }
+.jb-gl .jb-tmedge.same:not(.on):not(.dim) { opacity: 0.4; }
+.jb-gl .jb-tmbadge { position: static; flex: none; align-self: center; }
+.jb-tmtrunkline.dim, .jb-tmtrunk.dim { opacity: 0.3; }
+.jb-tmweek { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--color-fg) 3%, transparent); }
+.jb-tmtick { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid color-mix(in srgb, var(--color-border-line) 60%, transparent); }
+.jb-tmnow { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed color-mix(in srgb, var(--color-bad) 65%, transparent); }
+.jb-tmsep { position: absolute; left: 0; height: 0; border-top: 1px solid color-mix(in srgb, var(--color-border-line) 70%, transparent); }
+.jb-tmhead .lbl { position: absolute; top: 10px; font-size: 11px; color: var(--cds-text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jb-tmhead .lbl.now { color: var(--color-bad); }
+.jb-tmhead .lbl.end { top: 9px; color: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.jb-tmtrunk { position: absolute; z-index: 2; font-size: 12.5px; font-weight: var(--cds-font-weight-medium); line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 0 2px var(--color-panel), 0 0 4px var(--color-panel); }
+.jb-tmtrunk.other { font-weight: 400; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.jb-tmbranch.dim { opacity: 0.15; }
+@keyframes jb-bud { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+.jb-endkey { flex: none; overflow: visible; }
 /* foldable views */
 .jb-fold { margin-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
 .jb-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; padding: 10px 0 8px; border-radius: 6px; }
@@ -193,10 +213,6 @@
 .jb-tmfind select { max-width: min(340px, 72vw); font: inherit; font-size: var(--cds-font-size-caption); padding: 3px 6px; border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg); color: var(--color-fg); }
 .jb-keybadge { display: inline-block; box-sizing: border-box; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; border: 1.5px solid var(--color-warn); background: color-mix(in srgb, var(--color-warn) 30%, var(--color-panel)); color: var(--color-fg); font-size: 9.5px; line-height: 12px; text-align: center; font-style: normal; font-weight: var(--cds-font-weight-medium); }
 .jb-tmhead { position: sticky; top: 0; height: 34px; margin-bottom: -34px; z-index: 4; background: color-mix(in srgb, var(--color-panel) 94%, transparent); border-bottom: 1px solid var(--color-border-line); }
-button.jb-tmlane { border: 0; background: none; font-family: inherit; cursor: pointer; text-align: left; border-radius: 6px; }
-button.jb-tmlane:hover span, button.jb-tmlane[aria-pressed="true"] span { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
-button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
-.jb-tmdate.alt { background: color-mix(in srgb, var(--color-fg) 3%, transparent); }
 .jb-pin { position: absolute; z-index: 6; width: min(440px, calc(100% - 8px)); max-height: 460px; overflow: auto; box-sizing: border-box; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); }
 .jb-pin > .jb-card { border: 0; background: none; padding: 12px 14px; }
 /* C. timeline */
@@ -250,7 +266,8 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
 @keyframes jb-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse, currentColor) 55%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
 @media (prefers-reduced-motion: no-preference) {
   .jb-tmnode[data-board="running"] .dot { animation: jb-pulse 1.8s ease-out infinite; }
-  .jb-tmnode, .jb-tmprod, .jb-tmedge, .jb-tmflow, .jb-tmcol { transition: opacity 160ms var(--cds-ease-out); }
+  .jb-tmnode, .jb-tmprod, .jb-tmedge, .jb-tmflow, .jb-tmbranch, .jb-tmtrunkline, .jb-tmtrunk { transition: opacity 160ms var(--cds-ease-out); }
+  .jb-tmbud { animation: jb-bud 1.8s ease-in-out infinite; }
 }
 .jb-shapes { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .jb-shape { display: inline-flex; align-items: center; gap: 6px; }
@@ -282,36 +299,40 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
     <div class="jb-tbbar" id="tbfilters" data-draw="tbfilters" data-source="tests"></div>
     <p class="jb-note">The filters act on all four views below. Click a view's title to fold it away or open it again.</p>
 
-    <details class="jb-fold" id="fold-board" data-fold="board" open>
-      <summary><span class="jb-foldt">A. Board</span><span class="jb-folds">every item in one of five columns, by where it stands now</span></summary>
-      <div class="jb-board" id="board" data-draw="board" data-source="tests fit_counts fits"></div>
-      <p class="jb-note">Every test, batch of fits, code change, decision and discussion in the registry sits in one column; the colour of a card is its line of work. Point at a card for a summary, click it for its full record beside it. The box at a card's corner archives it: it leaves the column and waits in the Archived row under the board, and comes back by itself if it moves to another column. Archiving is remembered in this browser only.</p>
-    </details>
-
     <details class="jb-fold" id="fold-map" data-fold="map" open>
-      <summary><span class="jb-foldt">B. Map</span><span class="jb-folds">what led to what, and where it ended up</span></summary>
+      <summary><span class="jb-foldt">A. Map</span><span class="jb-folds">what led to what, and where it ended up</span></summary>
       <ol class="jb-howto">
-        <li><b>Read down:</b> time runs from top to bottom, one tinted column per line of work.</li>
-        <li><b>Point at a dot:</b> its history lights up: the work it built on, the work built on it and the box on the right where it ended up.</li>
-        <li><b>Click a dot or a box:</b> its full details open right beside it. Click a name in them to walk along the history. Click a column title to focus that line of work.</li>
+        <li><b>Read across:</b> time runs from left to right. Each place where work ended up (code in use, a rule we follow, results) is a trunk that runs into its box on the right.</li>
+        <li><b>Follow a branch:</b> every test, batch of fits, code change and decision, and every discussion not about a test, grows out of its trunk on the day it started and runs until it ended. Work adopted into that trunk's box grafts back into the trunk; the rest ends in a mark. Work not linked to any box is shown with its line of work, on a dashed sprout. A thicker branch carried more later work. Dotted threads from work that ended without being adopted are always shown; point at an item to see all the work it built on. Discussions about a test are the small number on it.</li>
+        <li><b>Point at an item:</b> its history lights up, with the boxes where it ended up. <b>Click an item or a box:</b> its full details open right beside it; click a name in them to walk along the history.</li>
       </ol>
       <div class="jb-tmtools">
         <label class="jb-tmfind">Find <select id="tmfind" data-draw="tmfind" data-source="tests"></select></label>
         <div class="jb-shapes" aria-label="Key">
-          <span class="jb-shape"><i class="dot" data-st="waiting"></i>Waiting for you</span>
-          <span class="jb-shape"><i class="dot" data-st="running"></i>Ongoing (filled share: fits finished)</span>
-          <span class="jb-shape"><i class="dot" data-st="adopted"></i>Adopted</span>
-          <span class="jb-shape"><i class="dot" data-st="done"></i>Not adopted</span>
-          <span class="jb-shape"><i class="dot" data-st="stopped"></i>Stopped</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="graft" data-st="adopted" width="30" height="16" aria-hidden="true"></svg>Adopted: grafts back into its trunk</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="dot" data-st="adopted" width="30" height="16" aria-hidden="true"></svg>Adopted, not in any of the boxes</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="bud" data-st="running" width="30" height="16" aria-hidden="true"></svg>Ongoing</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="ask" data-st="waiting" width="30" height="16" aria-hidden="true"></svg>Waiting for you</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="dot" data-st="done" width="30" height="16" aria-hidden="true"></svg>Not adopted: steered the next step or not taken up</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="ring" data-st="done" width="30" height="16" aria-hidden="true"></svg>In the code, not used now</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="cross" data-st="stopped" width="30" height="16" aria-hidden="true"></svg>Stopped or dropped</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-end="loose" data-st="waiting" width="30" height="16" aria-hidden="true"></svg>Dashed sprout: not linked to that box, shown with its line of work</span>
           <span class="gap"></span>
           <span class="jb-shape"><i class="dot" data-st="done" data-shape="test"></i>Test or fits</span>
           <span class="jb-shape"><i class="dot" data-st="done" data-shape="code"></i>Code change</span>
           <span class="jb-shape"><i class="dot" data-st="done" data-shape="decision"></i>Decision</span>
           <span class="jb-shape"><i class="dot" data-st="done" data-shape="discussion"></i>Discussion</span>
           <span class="jb-shape"><i class="jb-keybadge">3</i>Discussions about it (amber: one waits for you)</span>
+          <span class="jb-shape">The dot of an ongoing item fills as its fits finish</span>
         </div>
       </div>
       <div class="jb-tmscroll"><div class="jb-tm" id="testmap" data-draw="testmap" data-source="tests fit_counts fits"></div></div>
+    </details>
+
+    <details class="jb-fold" id="fold-board" data-fold="board" open>
+      <summary><span class="jb-foldt">B. Board</span><span class="jb-folds">every item in one of five columns, by where it stands now</span></summary>
+      <div class="jb-board" id="board" data-draw="board" data-source="tests fit_counts fits"></div>
+      <p class="jb-note">Every test, batch of fits, code change, decision and discussion in the registry sits in one column; the colour of a card is its line of work. Point at a card for a summary, click it for its full record beside it. The box at a card's corner archives it: it leaves the column and waits in the Archived row under the board, and comes back by itself if it moves to another column. Archiving is remembered in this browser only.</p>
     </details>
 
     <details class="jb-fold" id="fold-tl" data-fold="tl">
@@ -375,12 +396,14 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
           <th data-field="queue">Queue</th>
           <th data-field="host">Host</th>
           <th data-field="slots" class="num">Cores</th>
+          <th data-field="cpu_eff" class="num" title="CPU time used divided by run time times cores">CPU efficiency</th>
           <th data-field="hours_running" class="num">Running (h)</th>
           <th data-field="hours_waiting" class="num">Waited (h)</th>
         </tr></thead>
         <tbody data-draw="jobrows"></tbody>
       </table>
     </div>
+    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. Values under 75 %, a common target on shared clusters, are marked. Jobs that ran for less than ten minutes show none.</p>
   </section>
 
   <section class="jb-sec" id="sessions" hidden>
@@ -860,18 +883,27 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
     el.replaceChildren();
     for (const j of rows) {
       const tr = document.createElement('tr');
-      const cells = [j.job_id, j.name, null, j.queue || '', j.host || '—', j.slots != null ? String(j.slots) : '—',
+      const cells = [j.job_id, j.name, null, j.queue || '', j.host || '—', j.slots != null ? String(j.slots) : '—', null,
         j.hours_running != null ? String(j.hours_running) : '—', j.hours_waiting != null ? String(j.hours_waiting) : '—'];
       cells.forEach((v, i) => {
         const td = document.createElement('td');
         if (i === 2) { const pill = document.createElement('span'); pill.className = 'jb-pill'; pill.textContent = j.state; swatchPill(pill, j.state); td.append(pill); }
+        else if (i === 6) {
+          // CPU time over run time times cores; under 75 % (the cluster's target) is marked
+          if (j.cpu_eff == null) td.textContent = '—';
+          else {
+            td.textContent = j.cpu_eff + ' %';
+            td.title = j.cpu_hours + ' CPU hours in ' + j.run_hours + ' h on ' + j.slots + (j.slots === 1 ? ' core' : ' cores');
+            if (j.cpu_eff < 75) td.classList.add('jb-low');
+          }
+        }
         else td.textContent = v;
-        if (i >= 5) td.className = 'num';
+        if (i >= 5) td.classList.add('num');
         tr.append(td);
       });
       el.append(tr);
     }
-    if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8; td.textContent = 'No jobs match.'; tr.append(td); el.append(tr); }
+    if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = 'No jobs match.'; tr.append(td); el.append(tr); }
   });
   function swatchPill(pill, state) {
     const c = state === 'running' ? C()[0] : 'var(--cds-chart-muted)';
@@ -916,10 +948,12 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
   const BOARD_WORDS = Object.fromEntries(BOARD.map(([k, w]) => [k, w]));
   const boardColor = (k) => ({waiting: 'var(--color-warn)', running: C()[0], adopted: 'var(--color-ok)', done: 'var(--cds-chart-axis)', stopped: 'var(--cds-chart-muted)'})[k] || 'var(--cds-chart-muted)';
   const KIND_WORDS = {test: 'Test', run: 'Production fits', code: 'Code change', decision: 'Decision', discussion: 'Discussion', product: 'Where work ended up'};
-  const day = (s) => s ? d3.utcFormat('%-d %b %Y')(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '';
-  const dayShort = (s) => s ? d3.utcFormat('%-d %b')(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '';
+  // a date that cannot be read is shown as it was written
+  const dateOf = (s) => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? null : d; };
+  const day = (s) => s ? (dateOf(s) ? d3.utcFormat('%-d %b %Y')(dateOf(s)) : String(s)) : '';
+  const dayShort = (s) => s ? (dateOf(s) ? d3.utcFormat('%-d %b')(dateOf(s)) : String(s)) : '';
   const span = (n) => n.end && n.end !== n.start ? day(n.start) + ' to ' + day(n.end) : day(n.start);
-  const daysOpen = (s) => s ? Math.max(0, Math.floor((Date.now() - new Date(String(s).slice(0, 10) + 'T00:00:00Z').getTime()) / 8.64e7)) : 0;
+  const daysOpen = (s) => s && dateOf(s) ? Math.max(0, Math.floor((Date.now() - dateOf(s).getTime()) / 8.64e7)) : 0;
   const cap1 = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   // list fields (parents, used_in, source) may arrive as a list, JSON text or comma-separated text
   const ids = (v) => Array.isArray(v) ? v : String(v || '').replace(/[\[\]"]/g, '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -962,6 +996,34 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
   document.querySelectorAll('.jb-shape .dot[data-st]').forEach((d) => {
     tmDot(d, d.dataset.st, d.dataset.shape || 'test', d.dataset.st === 'running' ? {finished: 1, total: 3} : null);
     d.style.animation = 'none';
+  });
+  // the mark at the end of a branch on the map: adopted work grafts into its trunk (a dot on the trunk), the rest
+  // ends in a grey dot (not adopted), a ring (in the code, not used), a cross (stopped), a bud (ongoing) or a
+  // diamond (waiting for you)
+  const endMark = (g, end, x, y, col) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const add = (tag, attrs, style) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); Object.assign(e.style, style); g.append(e); return e; };
+    if (end === 'graft') add('circle', {cx: x, cy: y, r: 4.2}, {fill: col});
+    else if (end === 'dot') add('circle', {cx: x, cy: y, r: 3.8}, {fill: col});
+    else if (end === 'ring') add('circle', {cx: x, cy: y, r: 4.4}, {fill: 'var(--color-panel)', stroke: col, strokeWidth: 1.9});
+    else if (end === 'cross') add('path', {d: 'M' + (x - 4) + ',' + (y - 4) + 'L' + (x + 4) + ',' + (y + 4) + 'M' + (x + 4) + ',' + (y - 4) + 'L' + (x - 4) + ',' + (y + 4)}, {stroke: col, strokeWidth: 2, strokeLinecap: 'round', fill: 'none'});
+    else if (end === 'bud') { add('circle', {cx: x, cy: y, r: 7.5, class: 'jb-tmbud'}, {fill: 'none', stroke: col, strokeWidth: 1.3}); add('circle', {cx: x, cy: y, r: 4.2}, {fill: col}); }
+    else if (end === 'ask') add('rect', {x: x - 4.3, y: y - 4.3, width: 8.6, height: 8.6, transform: 'rotate(45 ' + x + ' ' + y + ')'}, {fill: 'var(--color-panel)', stroke: col, strokeWidth: 2});
+  };
+  document.querySelectorAll('svg.jb-endkey[data-end]').forEach((k) => {
+    const NS = 'http://www.w3.org/2000/svg', col = boardColor(k.dataset.st), end = k.dataset.end;
+    const line = (d, style) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); Object.assign(e.style, {fill: 'none', strokeLinecap: 'round'}, style); k.append(e); };
+    if (end === 'loose') {
+      line('M2,3 L29,3', {stroke: 'color-mix(in srgb, var(--color-fg) 48%, transparent)', strokeWidth: 4});
+      line('M8,3 C8,13 8,13 14,13 L28,13', {stroke: col, strokeWidth: 1.6, strokeDasharray: '3 3'});
+    } else if (end === 'graft') {
+      line('M14,4 L29,4', {stroke: 'color-mix(in srgb, var(--color-fg) 48%, transparent)', strokeWidth: 4});
+      line('M2,13 L9,13 C15,13 13,4 19,4', {stroke: col, strokeWidth: 2.2});
+      endMark(k, 'graft', 19, 4, col);
+    } else {
+      line('M2,8 L20,8', {stroke: col, strokeWidth: 2.2, strokeDasharray: ['ask', 'cross', 'ring'].includes(end) ? '4 3' : ''});
+      endMark(k, end, 22, 8, col);
+    }
   });
 
   // the graph, shared by the board, the map and the detail panel. A discussion about a test is drawn on the map
@@ -1087,7 +1149,21 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
     if (x < 4) { x = Math.max(4, Math.min(W - pw - 4, r.x)); y = r.y + r.h + 6; }
     y = Math.max(4, Math.min(y, H - ph - 4));
     pin.style.left = x + 'px'; pin.style.top = y + 'px';
-    if (window.jbPinScroll) { window.jbPinScroll = false; requestAnimationFrame(() => pin.scrollIntoView({behavior: smooth(), block: 'nearest', inline: 'nearest'})); }
+    if (window.jbPinScroll) {
+      // bring the item and its card into view together; when both do not fit, the item and the part of the card
+      // next to it
+      window.jbPinScroll = false;
+      const sc = box.parentElement;
+      let L = Math.min(x, r.x), R = Math.max(x + pw, r.x + r.w), T = Math.min(y, r.y), B = Math.max(y + ph, r.y + r.h);
+      const cw = sc && sc.scrollWidth > sc.clientWidth ? sc.clientWidth - 16 : Infinity;
+      if (R - L > cw) { if (x < r.x) { R = r.x + r.w; L = R - cw; } else { L = r.x; R = L + cw; } }
+      const ch = sc && sc.scrollHeight > sc.clientHeight ? sc.clientHeight - 52 : Infinity;
+      if (B - T > ch) { T = Math.min(r.y, y); B = T + ch; }
+      const help = document.createElement('div');
+      Object.assign(help.style, {position: 'absolute', left: L + 'px', top: T + 'px', width: (R - L) + 'px', height: (B - T) + 'px', visibility: 'hidden', pointerEvents: 'none'});
+      box.append(help);
+      requestAnimationFrame(() => { help.scrollIntoView({behavior: smooth(), block: 'nearest', inline: 'nearest'}); setTimeout(() => help.remove(), 1200); });
+    }
   };
   // Escape closes a card opened beside the map or the timeline
   if (!window.jbPinEscOn) {
@@ -1332,9 +1408,13 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
     window.jbBdSync();
   });
 
-  // the map: time runs down, lines of work are tinted columns, the right column is where the work ended up.
-  // Lines within a line of work are always drawn; links across lines and the links into "Ended up in" appear
-  // only for the item you point at or pick.
+  // the map as graft lanes: time runs left to right. Each place where work ended up (code in use, a rule, results)
+  // is a trunk that runs into its box on the right. Every item grows out of the trunk it belongs to on the day it
+  // started and runs to the day it ended: adopted work that fed that box grafts back into the trunk there, the rest
+  // ends in a mark (green dot: adopted, not in any box; grey dot: only steered the next step; ring: in the code, not
+  // used; cross: stopped; bud: running; diamond: waiting for you). Work linked to no box is shown with its line of
+  // work, on a dashed sprout. Dotted threads join an item to the work it built on: at rest only threads from work in the same trunk that
+  // ended without being adopted; the others, and grafts into a second box, for the item you point at or pick.
   dash.draw('testmap', (el) => {
     const T = dash.data('tests'), F = dash.data('fit_counts');
     if (T.status === 'loading') { el.classList.add('dash-skeleton'); return; }
@@ -1344,129 +1424,298 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
     const G = tmGraph(T.data);
     const {nodes, prods, byId, reach, talkOf} = G;
     el.replaceChildren();
+    el.classList.add('jb-gl');
     if (!nodes.length) { const p = document.createElement('p'); p.className = 'jb-note'; p.style.padding = '12px'; p.textContent = 'No tests in the snapshot yet.'; el.append(p); return; }
-    const lanes = TM_LANES.filter(([k]) => nodes.some((n) => n.line === k));
-    for (const n of nodes) if (!lanes.some(([k]) => k === n.line)) lanes.push([n.line, laneName(n.line)]);
-    const W = Math.max(940, el.parentElement.clientWidth);
-    const dateW = 56, head = 34, PW = prods.length ? 186 : 0, gapP = prods.length ? 40 : 0, ROW = 42;
-    const laneW = (W - dateW - PW - gapP - 6) / lanes.length;
-    const laneX = (li) => dateW + li * laneW;
-    const rOf = (n) => Math.max(5.5, Math.min(13, 5.5 + 2 * Math.sqrt(reach.get(n.id) || 0)));
-    // rows are start days; inside a cell, parents come before children
-    const depth = new Map();
-    const dep = (id, seen) => {
-      if (depth.has(id)) return depth.get(id);
-      if (seen.has(id)) return 0;
-      seen.add(id);
-      const n = byId.get(id);
-      const d = n ? 1 + Math.max(-1, ...G.par(n).map((p) => dep(p, seen))) : 0;
-      depth.set(id, d);
-      return d;
-    };
-    nodes.forEach((n) => dep(n.id, new Set()));
-    const dates = Array.from(new Set(nodes.map((n) => n.start))).sort();
-    const pos = new Map(), rowTops = [];
-    let y = head + 6;
-    for (const dte of dates) {
-      let units = 1;
-      lanes.forEach(([k], li) => {
-        const cell = nodes.filter((n) => n.start === dte && n.line === k)
-          .sort((a, b) => d3.ascending(depth.get(a.id), depth.get(b.id)) || d3.ascending(a.title, b.title));
-        cell.forEach((n, i) => pos.set(n.id, {x: laneX(li) + 26, y: y + ROW / 2 + 2 + i * ROW, r: rOf(n), lane: li}));
-        units = Math.max(units, cell.length);
+
+    // ----- days: today is the viewer's calendar day; a date that cannot be read counts as missing, and dates after
+    // today are drawn at today (the tooltip gives the real date)
+    const DAY = 864e5;
+    const dnum = (s) => { const v = Date.parse(String(s || '').slice(0, 10) + 'T00:00:00Z'); return Number.isFinite(v) ? Math.floor(v / DAY) : null; };
+    const t0 = new Date();
+    const today = Math.floor(Date.UTC(t0.getFullYear(), t0.getMonth(), t0.getDate()) / DAY);
+    const dayOf = new Map();
+    for (const n of nodes) {
+      const s = dnum(n.start), e = dnum(n.end), u = dnum(n.updated);
+      const d0 = Math.min(today, s != null ? s : e != null ? e : u != null ? u : today);
+      dayOf.set(n.id, {d0, end: e != null ? Math.min(today, Math.max(d0, e)) : null, upd: u != null ? Math.min(today, Math.max(d0, u)) : null, later: s != null && s > today});
+    }
+    const first = Math.min(...nodes.map((n) => dayOf.get(n.id).d0));
+    const avail = el.parentElement.clientWidth;
+    const padL = 16, PW = 186, gapP = 34, padR = 8, LABMAX = 300, ROWH = 28;
+    const days = today - first + 1;
+    const dW = Math.max(days > 90 ? 8 : 26, Math.min(44, (avail - padL - gapP - PW - padR) / (days + 0.6)));
+    const xOf = (d) => padL + (d - first) * dW;
+    const xNow = xOf(today) + 0.75 * dW;
+    const W = Math.max(Math.ceil(xOf(today + 1) + gapP + PW + padR), avail);
+    const px = W - PW - padR;            // left edge of the "Ended up in" boxes
+    const xRight = px - 12;              // labels stay left of the boxes
+
+    // ----- how each item stands and the words beside its title
+    const info = new Map();
+    for (const n of nodes) {
+      const L = tmLive(n, counts), st = boardOf(n, L);
+      const talk = talkOf.get(n.id) || [];
+      const tst = talk.map((x) => boardOf(x, tmLive(x, counts)));
+      const tw = tst.filter((s) => s === 'waiting').length, tr = tst.filter((s) => s === 'running').length;
+      const meta = metaOf(n, st, L, G);
+      const short = st === 'running' && L.c && L.c.total ? fmtInt(L.c.finished) + ' of ' + fmtInt(L.c.total) + ' fits' : '';
+      const crossed = st === 'stopped' || (n.impact === 'unused' && !['adopted', 'running', 'waiting'].includes(st));
+      info.set(n.id, {n, L, st, talk, tst, tw, tr, short, crossed, meta: meta + (tw ? ' · ' + tw + ' waiting for you' : '')});
+    }
+
+    // ----- which trunk each item grows from: the box it fed, else a box it was built on, else the box its
+    // discussions fed (not for stopped work), else the trunk of the work it built on, else of the work built on it
+    const OTHER = '_other';
+    const prodSet = new Set(prods.map((p) => p.id));
+    const home = new Map(), how = new Map();
+    const setHome = (id, h, why) => { if (!home.has(id) && h) { home.set(id, h); how.set(id, why); } };
+    for (const n of nodes) setHome(n.id, G.uses(n)[0], 'own');
+    for (const n of nodes) setHome(n.id, ids(n.parents).find((p) => prodSet.has(p)), 'own');
+    for (const n of nodes) if (!info.get(n.id).crossed) {
+      const tk = info.get(n.id).talk;
+      setHome(n.id, tk.map((x) => G.uses(x)[0] || ids(x.parents).find((p) => prodSet.has(p))).find(Boolean), 'own');
+    }
+    const byStart = nodes.slice().sort((a, b) => dayOf.get(a.id).d0 - dayOf.get(b.id).d0 || d3.ascending(a.id, b.id));
+    for (let pass = 0; pass < 4; pass++) {
+      for (const n of byStart) if (!home.has(n.id)) { const p = G.par(n).find((q) => home.has(q) && home.get(q) !== OTHER); if (p) setHome(n.id, home.get(p), 'linked'); }
+      for (const n of byStart.slice().reverse()) if (!home.has(n.id)) { const k = (G.kids.get(n.id) || []).find((q) => home.has(q) && home.get(q) !== OTHER); if (k) setHome(n.id, home.get(k), 'linked'); }
+    }
+    // work linked to no box is shown with its line of work (on the trunk most of that line grows from), with a
+    // dashed sprout; it never grafts there. Only a line of work with no trunk at all goes to the dashed line
+    const lineHome = {};
+    for (const n of nodes) if (home.has(n.id) && home.get(n.id) !== OTHER) { const c = lineHome[n.line] || (lineHome[n.line] = {}); c[home.get(n.id)] = (c[home.get(n.id)] || 0) + 1; }
+    for (const n of nodes) { const c = lineHome[n.line]; if (c) setHome(n.id, Object.keys(c).sort((a, b) => c[b] - c[a] || d3.ascending(a, b))[0], 'line'); }
+    for (const n of nodes) setHome(n.id, OTHER, 'none');
+
+    // ----- how each item ended: adopted work grafts only into a box it (or a discussion about it) fed
+    for (const n of nodes) {
+      const I = info.get(n.id), h = home.get(n.id);
+      I.end = I.st === 'adopted' ? ([n].concat(I.talk).some((x) => G.uses(x).includes(h)) ? 'graft' : 'adot')
+        : I.st === 'running' ? 'bud' : I.st === 'waiting' ? 'ask' : I.crossed ? 'cross' : n.impact === 'shelf' ? 'ring' : 'dot';
+    }
+
+    // ----- trunks: one per box, ordered by line of work and first day; a trunk whose first item built on work of
+    // another trunk of the same line of work forks out of it and sits just above it
+    const laneIdx = (k) => { const i = TM_LANES.findIndex(([x]) => x === k); return i < 0 ? TM_LANES.length : i; };
+    const trunks = prods.map((p) => ({id: p.id, p})).concat(nodes.some((n) => home.get(n.id) === OTHER) ? [{id: OTHER, p: null}] : []);
+    for (const B of trunks) {
+      B.nodes = byStart.filter((n) => home.get(n.id) === B.id);
+      const lc = {};
+      for (const n of B.nodes) if (how.get(n.id) !== 'line') lc[n.line] = (lc[n.line] || 0) + 1;
+      B.line = Object.keys(lc).sort((a, b) => lc[b] - lc[a] || laneIdx(a) - laneIdx(b))[0] || '';
+      B.d0 = B.nodes.length ? dayOf.get(B.nodes[0].id).d0 : today;
+      const n0 = B.nodes.find((n) => how.get(n.id) !== 'line');
+      B.fork = B.id !== OTHER && n0 ? G.par(n0).map((q) => home.get(q)).find((h) => h && h !== B.id && h !== OTHER) || null : null;
+    }
+    const trunkOf = new Map(trunks.map((B) => [B.id, B]));
+    for (const B of trunks) {
+      const P = trunkOf.get(B.fork);
+      if (!P || P.line !== B.line) { B.fork = null; continue; }
+      const seen = new Set([B.id]);
+      for (let f = B.fork; f; f = (trunkOf.get(f) || {}).fork) { if (seen.has(f)) { B.fork = null; break; } seen.add(f); }
+    }
+    const kidsOfT = (id) => trunks.filter((x) => x.fork === id).sort((a, b) => a.d0 - b.d0 || d3.ascending(a.id, b.id));
+    const order = [];
+    const placeTrunk = (B) => { for (const K of kidsOfT(B.id)) placeTrunk(K); order.push(B); };
+    trunks.filter((B) => !B.fork && B.id !== OTHER)
+      .sort((a, b) => laneIdx(a.line) - laneIdx(b.line) || a.d0 - b.d0 || d3.ascending(a.id, b.id))
+      .forEach(placeTrunk);
+    if (trunkOf.has(OTHER)) order.push(trunkOf.get(OTHER));
+    for (const B of order) {
+      B.x0 = Math.max(padL - 6, xOf(B.d0) - 10);
+      if (B.fork) { B.fx = xOf(B.d0) + 3; B.x0 = B.fx - 8; B.fs = Math.max(B.fx - 34, 2); B.res = [B.fs - 2, B.fx - 4]; }
+    }
+    for (const B of order) if (B.fork) { const P = trunkOf.get(B.fork); P.x0 = Math.min(P.x0, B.fs); }
+
+    // ----- each item's label and branch on its row: the label sits above the branch; it moves to the left of the
+    // sprout (or gets shorter) when it would run into the boxes, today's bud, its own graft or a fork
+    const cv = document.createElement('canvas').getContext('2d');
+    const probe = document.createElement('button'); probe.className = 'jb-tmnode'; probe.style.visibility = 'hidden';
+    const pl = document.createElement('span'); pl.className = 'lab';
+    const pt = document.createElement('span'); pt.className = 't'; const pm = document.createElement('span'); pm.className = 'm';
+    pl.append(pt, pm); probe.append(pl); el.append(probe);
+    const fontOf = (board, x) => { probe.dataset.board = board; return getComputedStyle(x).font.replace(/\s*\/\s*[\d.]+px/, ''); };
+    const FONT = {strong: fontOf('running', pt), plain: fontOf('done', pt), meta: fontOf('done', pm)};
+    probe.remove();
+    const textW = (s, font) => { cv.font = font; return cv.measureText(String(s || '')).width; };
+    const geo = new Map();
+    for (const n of nodes) {
+      const I = info.get(n.id), D = dayOf.get(n.id), B = trunkOf.get(home.get(n.id));
+      const open = I.end === 'bud' || I.end === 'ask';
+      const d1 = open ? today : D.end != null ? D.end : D.upd != null ? D.upd : D.d0;
+      const xs = xOf(D.d0) + 3;
+      const xe = open ? xNow : Math.min(xNow, Math.max(xOf(d1) + 0.75 * dW, xs + 16));
+      const graft = I.end === 'graft';
+      const strong = ['waiting', 'running', 'adopted'].includes(I.st) ? FONT.strong : FONT.plain;
+      const badge = I.talk.length ? (I.talk.length > 9 ? 26 : 21) : 0;
+      const full = Math.ceil(Math.min(LABMAX, 20 + textW(n.title, strong) + (I.short ? 5 + textW(I.short, FONT.meta) : 0) + badge + 4));
+      // the label must end before: the boxes, the item's own graft or bud, and (left of the sprout) a fork
+      const lim = Math.min(xRight, graft ? xe - 6 : open ? xNow - 12 : xRight);
+      let lx = xs + 7, labW = full, flip = false;
+      if (lx + labW > lim) {
+        // left of the sprout (clear of a fork), or shortened on the right, whichever shows more of the title; when
+        // both are short the label runs on to the right over its own graft, up to the boxes
+        const room = xs - 8 - (B.fork ? B.res[1] + 4 : 2), right = lim - lx, enough = Math.min(full, 150);
+        if (room >= full || (room >= enough && room > right)) { flip = true; labW = Math.min(full, room); lx = xs - 8 - labW; }
+        else if (right >= enough) labW = right;
+        else labW = Math.max(60, Math.min(full, xRight - lx));
+      }
+      const label = [lx - 3, lx + labW + 3];
+      const run = [Math.min(xs - 3, lx), xe + (graft ? 21 : open ? 10 : 7)];
+      const cors = [[xs - 3, xs + 11]];
+      if (graft) cors.push([xe - 2, xe + 22]);
+      geo.set(n.id, {xs, xe, lx, labW, full, label, run, cors, flip, graft, band: B.id});
+    }
+
+    // ----- the boxes, made first so their height is known for the layout
+    const prodEls = new Map(), prodH = new Map();
+    const pressed = () => G.mapKey(window.jbTest || '');
+    const prodInfo = new Map();
+    for (const p of prods) {
+      const all = G.fedBy.get(p.id) || [];
+      const cnt = {};
+      for (const n of all) { const k = boardOf(n, tmLive(n, counts)); cnt[k] = (cnt[k] || 0) + 1; }
+      const ps = String(p.status || '').toLowerCase();
+      const pst = /not sent|paused|waiting/.test(ps) ? 'waiting' : /in use|followed|adopted|done/.test(ps) ? 'adopted' : 'running';
+      const parts = ['adopted', 'running', 'waiting'].filter((k) => cnt[k]).map((k) => cnt[k] + ' ' + BOARD_WORDS[k].toLowerCase().replace('finished and ', ''));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tmprod'; b.dataset.id = p.id;
+      b.style.left = px + 'px'; b.style.top = '0px'; b.style.width = PW + 'px'; b.style.minHeight = '50px'; b.style.visibility = 'hidden';
+      b.style.borderLeftColor = boardColor(pst);
+      b.setAttribute('aria-pressed', pressed() === p.id ? 'true' : 'false');
+      const t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
+      const m = document.createElement('span'); m.className = 'm'; m.textContent = (p.status || '') + (parts.length ? ' · ' + parts.join(', ') : '');
+      b.append(t, m);
+      el.append(b);
+      prodEls.set(p.id, b); prodH.set(p.id, Math.max(50, b.offsetHeight || 50));
+      prodInfo.set(p.id, {all, pst, parts});
+    }
+
+    // ----- rows under each trunk. An item takes the first row where its label and branch are free, where its label
+    // is not crossed by a line coming up from a deeper row, and where its own way up to the trunk (sprout, graft)
+    // does not cross a label nearer the trunk; lines may cross lines
+    const HEAD = 34;
+    const over = (a, b) => a[0] < b[1] && b[0] < a[1];
+    let y = HEAD + 6;
+    for (const B of order) {
+      const h = B.p ? prodH.get(B.id) : 0;
+      B.top = y; B.ty = y + Math.max(30, h / 2 + 6);
+      const res = B.fork ? [B.res] : [];
+      const rows = [];   // per row: labels [[a, b, id]], runs [[a, b]], cors [[a, b]]
+      const row = (r) => rows[r] || (rows[r] = {labs: [], runs: [], cors: []});
+      const fits = (r, g) => {
+        const R = rows[r];
+        if (R) {
+          const box = [Math.min(g.label[0], g.run[0]), Math.max(g.label[1], g.run[1])];
+          if (R.labs.concat(R.runs).some((x) => over(box, x))) return false;
+          if (R.cors.some((x) => over(g.label, x))) return false;
+        }
+        if (res.some((x) => over(g.label, x))) return false;
+        for (let q = 0; q < r; q++) if (rows[q] && g.cors.some((c) => rows[q].labs.some((x) => over(c, x)))) return false;
+        return true;
+      };
+      for (const n of B.nodes) {
+        const g = geo.get(n.id);
+        let at = -1;
+        for (let r = 0; r <= rows.length && at < 0; r++) if (fits(r, g)) at = r;
+        if (at < 0) at = rows.length;
+        row(at).labs.push([g.label[0], g.label[1], n.id]);
+        row(at).runs.push(g.run);
+        for (let q = 0; q < at; q++) for (const c of g.cors) row(q).cors.push(c);
+        g.row = at; g.y = B.ty + ROWH * (at + 1);
+      }
+      // a label still crossed by a line (the layout could not avoid it) is cut short before the line when enough of
+      // it stays; otherwise the line passes behind the text
+      rows.forEach((R) => {
+        for (const [, , id] of R.labs) {
+          const g = geo.get(id);
+          const hit = R.cors.concat(res).filter((c) => c[0] < g.lx + g.labW && g.lx < c[1]);
+          if (!hit.length) continue;
+          const enough = Math.min(g.full, 150);
+          if (!g.flip) { const cut = Math.min(...hit.map((c) => c[0])) - 4 - g.lx; if (cut >= enough) g.labW = cut; }
+          else { const right = g.lx + g.labW, nl = Math.max(...hit.map((c) => c[1])) + 4; if (right - nl >= enough) { g.lx = nl; g.labW = right - nl; } }
+        }
       });
-      rowTops.push([dte, y]);
-      y += units * ROW + 8;
+      B.nr = rows.length;
+      B.bottom = Math.max(B.ty + ROWH * B.nr + (B.nr ? 14 : 26), B.ty + h / 2 + 8);
+      y = B.bottom;
     }
-    let H = y + 6;
-    // "Ended up in" boxes, placed level with the work that feeds them
-    const px = W - PW - 4, prodPos = new Map();
-    const order = prods.map((p) => {
-      const ys = tmSources(G, p.id).map((n) => pos.get(n.id)).filter(Boolean).map((q) => q.y);
-      return {p, want: ys.length ? d3.mean(ys) : H, n: ys.length};
-    }).sort((a, b) => a.want - b.want);
-    let cur = head + 6;
-    for (const o of order) {
-      const h = 52 + Math.min(30, 3 * o.n);
-      const top = Math.max(cur, o.want - h / 2);
-      prodPos.set(o.p.id, {x: px, y: top, w: PW, h});
-      cur = top + h + 12;
-    }
-    H = Math.max(H, cur + 4);
+    const H = y + 8;
     el.style.width = W + 'px'; el.style.height = H + 'px';
 
-    // column titles stay at the top while the map scrolls; clicking one focuses that line of work
+    // ----- background: every other week shaded, Mondays, today, and a hairline between trunks
+    const weekIdx = (d) => Math.floor((d + 3) / 7);
+    for (let d = first; d <= today; d++) {
+      if (d === first || (d + 3) % 7 === 0) {
+        const end = Math.min(today + 1, (weekIdx(d) + 1) * 7 - 3);
+        if (weekIdx(d) % 2) { const s = document.createElement('div'); s.className = 'jb-tmweek'; s.style.left = xOf(d) + 'px'; s.style.width = (xOf(end) - xOf(d)) + 'px'; el.append(s); }
+        if (d !== first) { const t = document.createElement('div'); t.className = 'jb-tmtick'; t.style.left = xOf(d) + 'px'; el.append(t); }
+      }
+    }
+    const nowL = document.createElement('div'); nowL.className = 'jb-tmnow'; nowL.style.left = xNow + 'px'; el.append(nowL);
+    order.forEach((B, i) => { if (!i) return; const s = document.createElement('div'); s.className = 'jb-tmsep'; s.style.top = B.top + 'px'; s.style.width = W + 'px'; el.append(s); });
+
+    // the dates stay at the top while the map scrolls; a date is left out where it would touch another
     const hdr = document.createElement('div'); hdr.className = 'jb-tmhead'; hdr.style.width = W + 'px';
     el.append(hdr);
-    // background: one tinted column per line of work, headings, day rows (every other week shaded)
-    lanes.forEach(([k, name], li) => {
-      const col = document.createElement('div'); col.className = 'jb-tmcol';
-      col.style.left = (laneX(li) + 2) + 'px'; col.style.width = (laneW - 4) + 'px';
-      col.style.background = 'color-mix(in srgb, ' + laneColor(k) + ' 9%, transparent)';
-      col.dataset.line = k;
-      el.append(col);
-      const h = document.createElement('button'); h.type = 'button'; h.className = 'jb-tmlane'; h.dataset.line = k;
-      const sw = document.createElement('i'); sw.style.background = laneColor(k);
-      const nm = document.createElement('span'); nm.textContent = name;
-      h.append(sw, nm);
-      h.title = 'Focus on ' + name + ' (click again for all lines)';
-      h.setAttribute('aria-pressed', window.jbLine === k ? 'true' : 'false');
-      h.style.left = laneX(li) + 'px'; h.style.width = laneW + 'px';
-      h.addEventListener('click', () => { window.jbLine = window.jbLine === k ? '' : k; dash.draw('tbfilters'); refilter(); refocus('#testmap .jb-tmlane[data-line="' + cssId(k) + '"]'); });
-      hdr.append(h);
-    });
-    if (prods.length) { const h = document.createElement('div'); h.className = 'jb-tmlane'; h.textContent = 'Ended up in'; h.style.left = px + 'px'; h.style.width = PW + 'px'; h.style.color = 'var(--color-fg)'; hdr.append(h); }
-    let lastYear = null;
-    const weekOf = (dte) => Math.floor((Date.parse(dte + 'T00:00:00Z') / 86400000 + 3) / 7);
-    rowTops.forEach(([dte, top], i) => {
-      const d = document.createElement('div'); d.className = 'jb-tmdate' + (weekOf(dte) % 2 ? ' alt' : '');
-      const yr = dte.slice(0, 4);
-      d.textContent = dayShort(dte) + (yr !== lastYear ? ' ' + yr : '');
-      lastYear = yr;
-      d.style.top = top + 'px'; d.style.width = (W - PW - gapP) + 'px';
-      d.style.height = ((i + 1 < rowTops.length ? rowTops[i + 1][1] : y) - top) + 'px';
-      el.append(d);
-    });
+    const hlab = (x, text, cls) => { const s = document.createElement('span'); s.className = 'lbl' + (cls ? ' ' + cls : ''); s.textContent = text; s.style.left = x + 'px'; hdr.append(s); return s; };
+    const nowLab = hlab(xNow - 4, 'Today', 'now');
+    const nowLeft = xNow - 4 - nowLab.offsetWidth;
+    nowLab.style.left = nowLeft + 'px';
+    hlab(px, 'Ended up in', 'end');
+    let lastRight = -Infinity, lastYear = null;
+    for (let d = first; d <= today; d++) {
+      if (d !== first && (d + 3) % 7) continue;
+      const iso = new Date(d * DAY).toISOString().slice(0, 10), yr = iso.slice(0, 4);
+      const x = xOf(d) + 4, s = hlab(x, dayShort(iso) + (yr !== lastYear ? ' ' + yr : '')), w = s.offsetWidth;
+      // the first day gives way to the Monday after it; no date runs into another or into Today
+      const nextMon = (d + 3) % 7 ? xOf(d + 7 - ((d + 3) % 7)) + 4 : Infinity;
+      if (x < lastRight + 8 || x + w > nowLeft - 6 || x + w + 8 > nextMon) { s.remove(); continue; }
+      lastRight = x + w; lastYear = yr;
+    }
 
-    // links between work (behind the dots)
+    // ----- trunks, their names and the forks between them
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('aria-hidden', 'true');
-    const flowG = document.createElementNS(NS, 'g'), edgeG = document.createElementNS(NS, 'g');
-    svg.append(flowG, edgeG);
+    const trunkG = document.createElementNS(NS, 'g'), edgeG = document.createElementNS(NS, 'g'), flowG = document.createElementNS(NS, 'g'), branchG = document.createElementNS(NS, 'g');
+    svg.append(trunkG, edgeG, flowG, branchG);
     el.append(svg);
-    const edgeEls = [], flowEls = [];
-    for (const n of nodes) for (const p of G.par(n)) {
-      const a = pos.get(p), b = pos.get(n.id);
-      if (!a || !b) continue;
-      const same = a.lane === b.lane, down = b.y > a.y, flat = Math.abs(b.y - a.y) < 4;
-      const x1 = a.x, y1 = flat ? a.y - a.r : down ? a.y + a.r : a.y - a.r, x2 = b.x, y2 = flat ? b.y - b.r - 1 : down ? b.y - b.r - 1 : b.y + b.r + 1;
-      let d;
-      if (flat) {
-        const lift = Math.min(34, 16 + Math.abs(x2 - x1) * 0.04);
-        d = 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 - lift) + ' ' + x2 + ',' + (y2 - lift) + ' ' + x2 + ',' + y2;
-      } else if (same) {
-        const bend = Math.min(22, 9 + Math.abs(y2 - y1) * 0.04);
-        d = 'M' + x1 + ',' + y1 + ' C' + (x1 - bend) + ',' + (y1 + (y2 - y1) * 0.3) + ' ' + (x2 - bend) + ',' + (y2 - (y2 - y1) * 0.3) + ' ' + x2 + ',' + y2;
-      } else {
-        const my = Math.max(18, Math.abs(y2 - y1) / 2) * (down ? 1 : -1);
-        d = 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + my) + ' ' + x2 + ',' + (y2 - my) + ' ' + x2 + ',' + y2;
+    const mk = (parent, tag, attrs, style) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (style) Object.assign(e.style, style);
+      parent.append(e);
+      return e;
+    };
+    const TRUNK = 'color-mix(in srgb, var(--color-fg) 48%, transparent)';
+    const trunkEls = new Map();
+    for (const B of order) {
+      const other = B.id === OTHER, xEnd = other ? xRight : px;
+      let d = 'M' + B.x0 + ',' + B.ty + ' L' + xEnd + ',' + B.ty;
+      if (B.fork) {
+        const P = trunkOf.get(B.fork), fx = B.fx, fs = B.fs, mid = (fs + fx - 8) / 2;
+        d = 'M' + fs + ',' + P.ty + ' C' + mid + ',' + P.ty + ' ' + mid + ',' + B.ty + ' ' + (fx - 8) + ',' + B.ty + ' L' + xEnd + ',' + B.ty;
       }
-      const path = document.createElementNS(NS, 'path');
-      path.setAttribute('d', d);
-      path.style.stroke = same ? laneColor(n.line) : 'var(--color-fg-muted)';
-      path.style.strokeWidth = same ? 1.6 : 1.5;
-      path.setAttribute('class', 'jb-tmedge ' + (same && !flat ? 'same' : 'cross'));
-      edgeG.append(path);
-      edgeEls.push({from: p, to: n.id, path});
+      const path = mk(trunkG, 'path', {d, class: 'jb-tmtrunkline'}, {stroke: TRUNK, strokeWidth: other ? 2 : 6, strokeDasharray: other ? '5 5' : '', fill: 'none', strokeLinecap: 'round'});
+      const name = document.createElement('div'); name.className = 'jb-tmtrunk' + (other ? ' other' : '');
+      name.textContent = other ? 'Not ended up anywhere yet' : B.p.title;
+      name.style.left = B.x0 + 'px'; name.style.top = (B.ty - 25) + 'px'; name.style.maxWidth = Math.max(80, xEnd - 10 - B.x0) + 'px';
+      el.append(name);
+      trunkEls.set(B.id, [path, name]);
     }
 
-    // dots with their labels
+    // ----- labels and branches
     const tip = document.createElement('div'); tip.className = 'jb-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
-    const nodeEls = new Map(), prodEls = new Map();
+    const nodeEls = new Map(), branchEls = new Map();
+    const edgeEls = [], flowEls = [];
     const applyDim = (set) => {
       for (const [id, x] of nodeEls) x.classList.toggle('dim', !!set && !set.has(id));
+      for (const [id, x] of branchEls) x.classList.toggle('dim', !!set && !set.has(id));
       for (const [id, x] of prodEls) x.classList.toggle('dim', !!set && !set.has(id));
+      for (const [id, xs] of trunkEls) {
+        const lit = !set || (id === OTHER ? trunkOf.get(OTHER).nodes.some((n) => set.has(n.id)) : set.has(id));
+        for (const x of xs) x.classList.toggle('dim', !lit);
+      }
       for (const e of edgeEls.concat(flowEls)) {
         const on = !!set && set.has(e.from) && set.has(e.to);
         e.path.classList.toggle('on', on);
@@ -1506,50 +1755,76 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
         line.append(dot, words); tip.append(line);
       }
     };
-    const pressed = () => G.mapKey(window.jbTest || '');
-    for (const n of nodes) {
-      const a = pos.get(n.id);
-      const L = tmLive(n, counts);
-      const st = boardOf(n, L);
-      const talk = talkOf.get(n.id) || [];
-      const tst = talk.map((x) => boardOf(x, tmLive(x, counts)));
-      const tw = tst.filter((s) => s === 'waiting').length, tr = tst.filter((s) => s === 'running').length;
+    const ENDED = {graft: 'Grafted back into its trunk', adot: 'Adopted, not in any of the boxes on the right', bud: 'Still running', ask: 'Waiting for you', cross: 'Stopped or dropped', ring: 'In the code, not used now', dot: 'Ended here: steered the next step or not taken up'};
+    const boxOf = (id) => { const g = geo.get(id); return {x: g.lx, y: g.y - 20, w: g.labW, h: 24}; };
+    const grows = (n) => {
+      const B = trunkOf.get(home.get(n.id));
+      if (!B.p) return 'nothing yet: not linked to any box on the right';
+      if (how.get(n.id) === 'line') return 'shown with its line of work, beside ' + B.p.title + ' (not linked to it)';
+      return B.p.title + (how.get(n.id) === 'linked' ? ', through the work it is linked to' : '');
+    };
+    for (const n of order.flatMap((B) => B.nodes)) {
+      const I = info.get(n.id), g = geo.get(n.id), B = trunkOf.get(g.band), D = dayOf.get(n.id);
+      const st = I.st, col = boardColor(st);
+      // branch: out of the trunk, along the row, and back into the trunk when adopted into its box
+      const bg = mk(branchG, 'g', {class: 'jb-tmbranch'});
+      const sw = 2 + Math.min(2.6, 0.9 * Math.sqrt(reach.get(n.id) || 0));
+      const dsh = ['ask', 'cross', 'ring'].includes(I.end) ? '5 4' : '';
+      mk(bg, 'path', {d: 'M' + g.xs + ',' + B.ty + ' C' + g.xs + ',' + g.y + ' ' + g.xs + ',' + g.y + ' ' + (g.xs + 10) + ',' + g.y}, {stroke: col, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round', strokeDasharray: B.p && how.get(n.id) !== 'line' ? '' : '3 3'});
+      mk(bg, 'path', {d: 'M' + (g.xs + 10) + ',' + g.y + ' L' + Math.max(g.xs + 10, g.xe) + ',' + g.y}, {stroke: col, strokeWidth: sw, fill: 'none', strokeLinecap: 'round', strokeDasharray: dsh});
+      if (g.graft) {
+        mk(bg, 'path', {d: 'M' + g.xe + ',' + g.y + ' C' + (g.xe + 10) + ',' + g.y + ' ' + (g.xe + 8) + ',' + B.ty + ' ' + (g.xe + 18) + ',' + B.ty}, {stroke: col, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round'});
+        endMark(bg, 'graft', g.xe + 18, B.ty, col);
+      } else endMark(bg, I.end === 'adot' ? 'dot' : I.end, g.xe, g.y, col);
+      branchEls.set(n.id, bg);
+
+      // grafts into a second box, drawn for the item you point at or pick
+      if (g.graft) for (const pid of G.uses(n)) {
+        const P = trunkOf.get(pid);
+        if (!P || pid === g.band) continue;
+        const x1 = g.xe, y1 = g.y, x2 = Math.min(px - 6, g.xe + 26), y2 = P.ty;
+        const path = mk(flowG, 'path', {d: 'M' + x1 + ',' + y1 + ' C' + (x1 + 14) + ',' + y1 + ' ' + (x2 - 14) + ',' + y2 + ' ' + x2 + ',' + y2, class: 'jb-tmflow'}, {stroke: col, strokeWidth: 2.2});
+        flowEls.push({from: n.id, to: pid, path});
+      }
+
+      // the label: kind and status dot, title, fits finished, discussions about it
       const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tmnode';
-      b.dataset.board = st; b.dataset.id = n.id;
-      const hh = Math.max(a.r, 16);
-      b.style.left = (a.x - a.r) + 'px'; b.style.top = (a.y - hh) + 'px'; b.style.height = (2 * hh) + 'px';
-      b.style.maxWidth = (laneX(a.lane) + laneW - (a.x - a.r) - 4) + 'px';
+      b.dataset.board = st; b.dataset.id = n.id; b.dataset.end = I.end;
+      b.style.left = g.lx + 'px'; b.style.top = (g.y - 20) + 'px'; b.style.width = g.labW + 'px'; b.style.height = '18px';
+      if (g.flip) b.classList.add('flip');
       b.setAttribute('aria-pressed', pressed() === n.id ? 'true' : 'false');
-      const dot = document.createElement('span'); dot.className = 'dot'; dot.style.width = dot.style.height = (2 * a.r) + 'px';
-      tmDot(dot, st, n.kind, L.c);
+      const dot = document.createElement('span'); dot.className = 'dot'; dot.style.width = dot.style.height = '10px';
+      tmDot(dot, st, n.kind, I.L.c);
       const lab = document.createElement('span'); lab.className = 'lab';
       const t = document.createElement('span'); t.className = 't'; t.textContent = n.title;
-      const m = document.createElement('span'); m.className = 'm';
-      const meta = metaOf(n, st, L, G);
-      m.textContent = meta + (tw ? ' · ' + tw + ' waiting for you' : '');
-      lab.append(t, m);
+      lab.append(t);
+      if (I.short) { const m = document.createElement('span'); m.className = 'm'; m.textContent = I.short; lab.append(m); }
       b.append(dot, lab);
+      const talk = I.talk;
       if (talk.length) {
         const bd = document.createElement('span'); bd.className = 'jb-tmbadge'; bd.textContent = talk.length;
-        const bc = boardColor(tw ? 'waiting' : tr ? 'running' : 'done');
+        const bc = boardColor(I.tw ? 'waiting' : I.tr ? 'running' : 'done');
         bd.style.background = 'color-mix(in srgb, ' + bc + ' 30%, var(--color-panel))'; bd.style.borderColor = bc;
-        bd.style.left = (2 * a.r - 5) + 'px'; bd.style.top = (hh - a.r - 7) + 'px';
-        b.style.gap = (talk.length > 9 ? 20 : 14) + 'px';
         b.append(bd);
       }
-      const talkWords = talk.length ? talk.length + (talk.length === 1 ? ' discussion' : ' discussions') + (tw ? ', ' + tw + ' waiting for you' : '') + (tr ? ', ' + tr + ' ongoing' : '') : '';
-      b.setAttribute('aria-label', n.title + ': ' + BOARD_WORDS[st] + '. ' + meta + (talkWords ? '. ' + talkWords : ''));
+      const talkWords = talk.length ? talk.length + (talk.length === 1 ? ' discussion' : ' discussions') + (I.tw ? ', ' + I.tw + ' waiting for you' : '') + (I.tr ? ', ' + I.tr + ' ongoing' : '') : '';
+      const dates = span(n) + (D.later ? ', planned' : '') + (I.end === 'bud' || I.end === 'ask' ? ', still open' : '');
+      b.setAttribute('aria-label', n.title + ': ' + BOARD_WORDS[st] + '. ' + I.meta + '. ' + ENDED[I.end] + '. Grows from ' + grows(n) + '. ' + dates + (talkWords ? '. ' + cap1(talkWords) : ''));
       const show = () => {
         applyDim(tmLight(G, n.id));
         if (window.jbTestAt === 'map' && pressed() === n.id) { tip.hidden = true; return; }
-        tipHead(n.title, st, BOARD_WORDS[st] + ' · ' + meta);
+        tipHead(n.title, st, BOARD_WORDS[st] + ' · ' + I.meta);
+        tipLine('Dates', dates);
+        tipLine('Grows from', grows(n));
+        tipLine('Where it went', ENDED[I.end] + (I.end === 'graft' && G.uses(n).length ? ': ' + G.uses(n).map((q) => (byId.get(q) || {}).title || q).join(', ') : ''));
         if (n.summary) tipLine('In short', n.summary);
         else { tipLine('Question', n.question); tipLine('Outcome', n.outcome); }
-        if (talk.length) tipLine(cap1(talkWords), talk.map((x, i) => x.title + ' (' + BOARD_WORDS[tst[i]].toLowerCase() + ')').join('; '), 320);
+        if (talk.length) tipLine(cap1(talkWords), talk.map((x, i) => x.title + ' (' + BOARD_WORDS[I.tst[i]].toLowerCase() + ')').join('; '), 320);
         if (ids(n.parents).length) tipLine('Built on', ids(n.parents).map((q) => (byId.get(q) || {}).title || q).join('; '));
         const r = reach.get(n.id) || 0;
         if (r) tipLine('Later work built on it', String(r));
-        place(a.x - a.r, a.y - hh, Math.min(260, b.offsetWidth), 2 * hh);
+        const q = boxOf(n.id);
+        place(q.x, q.y, q.w, q.h);
       };
       const hide = () => { tip.hidden = true; applyDim(rest()); };
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
@@ -1560,75 +1835,76 @@ button.jb-tmlane:focus-visible { outline: 2px solid var(--color-fg); outline-off
       el.append(b);
     }
 
-    // "Ended up in" boxes and the links into them
+    // ----- threads: from the branch of the work an item built on to the item's own dot
+    for (const n of nodes) for (const p of G.par(n)) {
+      const a = geo.get(p), c = geo.get(n.id);
+      if (!a || !c || a.y == null || c.y == null) continue;
+      const ended = ['dot', 'cross', 'ring'].includes(info.get(p).end);
+      // a thread leaves the parent where its branch ends when the item came after it, else above the item's start
+      const x1 = ended && a.xe <= c.xs + 4 ? a.xe : Math.min(Math.max(c.xs, a.xs + 8), Math.max(a.xs + 8, a.xe)), y1 = a.y;
+      const x2 = c.flip ? c.lx + c.labW - 5 : c.lx + 5, y2 = c.y - 11;
+      const ym = (y1 + y2) / 2, dx = Math.abs(x2 - x1) * 0.5;
+      const d = Math.abs(x2 - x1) > 40 ? 'M' + x1 + ',' + y1 + ' C' + (x1 + Math.sign(x2 - x1) * dx) + ',' + y1 + ' ' + (x2 - Math.sign(x2 - x1) * dx) + ',' + y2 + ' ' + x2 + ',' + y2
+        : 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + ym + ' ' + x2 + ',' + ym + ' ' + x2 + ',' + y2;
+      const same = a.band === c.band && ended;
+      const path = mk(edgeG, 'path', {d, class: 'jb-tmedge ' + (same ? 'same' : 'cross')},
+        {stroke: 'var(--color-fg-muted)', strokeWidth: 1.4, strokeDasharray: '1.5 3.5'});
+      edgeEls.push({from: p, to: n.id, path});
+    }
+
+    // ----- "Ended up in" boxes, where the trunks end
     for (const p of prods) {
-      const q = prodPos.get(p.id);
-      const src = tmSources(G, p.id).filter((n) => pos.get(n.id));
-      const all = G.fedBy.get(p.id) || [];
-      const cnt = {};
-      for (const n of all) { const k = boardOf(n, tmLive(n, counts)); cnt[k] = (cnt[k] || 0) + 1; }
-      const ps = String(p.status || '').toLowerCase();
-      const pst = /not sent|paused|waiting/.test(ps) ? 'waiting' : /in use|followed|adopted|done/.test(ps) ? 'adopted' : 'running';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tmprod'; b.dataset.id = p.id;
-      b.style.left = q.x + 'px'; b.style.top = q.y + 'px'; b.style.width = q.w + 'px'; b.style.height = q.h + 'px';
-      b.style.borderLeftColor = boardColor(pst);
-      b.setAttribute('aria-pressed', pressed() === p.id ? 'true' : 'false');
-      const t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
-      const m = document.createElement('span'); m.className = 'm';
-      const parts = ['adopted', 'running', 'waiting'].filter((k) => cnt[k]).map((k) => cnt[k] + ' ' + BOARD_WORDS[k].toLowerCase().replace('finished and ', ''));
-      m.textContent = (p.status || '') + (parts.length ? ' · ' + parts.join(', ') : '');
-      b.append(t, m);
-      b.setAttribute('aria-label', p.title + ', ' + (p.status || '') + (parts.length ? ': ' + parts.join(', ') : ''));
+      const B = trunkOf.get(p.id), b = prodEls.get(p.id), {all, pst, parts} = prodInfo.get(p.id);
+      const h = prodH.get(p.id);
+      b.style.top = (B.ty - h / 2) + 'px'; b.style.visibility = '';
+      b.setAttribute('aria-label', p.title + ', ' + (p.status || '') + (parts.length ? ': ' + parts.join(', ') : '') + '. ' + B.nodes.length + (B.nodes.length === 1 ? ' item grows' : ' items grow') + ' from its trunk');
       const show = () => {
         applyDim(tmLight(G, p.id));
         if (window.jbTestAt === 'map' && pressed() === p.id) { tip.hidden = true; return; }
         tipHead(p.title, pst, (p.status || '') + ' · fed by ' + all.length + (all.length === 1 ? ' piece of work' : ' pieces of work'));
         tipLine('What it is', p.question, 320);
         tipLine('Fed by', all.map((n) => n.title).join('; '), 320);
-        place(q.x, q.y, q.w, q.h);
+        tipLine('On its trunk', B.nodes.length + (B.nodes.length === 1 ? ' item' : ' items') + (B.fork ? ', forked from ' + ((trunkOf.get(B.fork).p || {}).title || '') : ''));
+        place(b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight);
       };
       const hide = () => { tip.hidden = true; applyDim(rest()); };
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
       b.addEventListener('pointerleave', hide);
       b.addEventListener('focus', show); b.addEventListener('blur', hide);
       b.addEventListener('click', () => { pick(p.id, 'map'); tip.hidden = true; if (!window.jbTest && b.matches(':hover')) show(); });
-      prodEls.set(p.id, b);
-      el.append(b);
-      // links start where each label ends, so they never run over their own text
-      src.sort((u, v) => pos.get(u.id).y - pos.get(v.id).y).forEach((n, i) => {
-        const a = pos.get(n.id), nb = nodeEls.get(n.id);
-        const x1 = (a.x - a.r) + nb.offsetWidth + 6, y1 = a.y;
-        const x2 = q.x, y2 = q.y + 12 + (q.h - 24) * (src.length > 1 ? i / (src.length - 1) : 0.5);
-        const dx = Math.max(24, (x2 - x1) * 0.5);
-        const path = document.createElementNS(NS, 'path');
-        path.setAttribute('d', 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2);
-        path.style.stroke = boardColor(boardOf(n, tmLive(n, counts)));
-        path.style.strokeWidth = 2.2;
-        path.setAttribute('class', 'jb-tmflow');
-        flowG.append(path);
-        flowEls.push({from: n.id, to: p.id, path});
-      });
     }
+    if (trunkOf.has(OTHER)) {
+      const B = trunkOf.get(OTHER);
+      const s = document.createElement('div'); s.className = 'jb-tmtrunk other'; s.textContent = B.nodes.length + (B.nodes.length === 1 ? ' item' : ' items') + ' not in any box yet';
+      s.style.left = px + 'px'; s.style.top = (B.ty - 8) + 'px'; s.style.maxWidth = PW + 'px';
+      el.append(s);
+      trunkEls.get(OTHER).push(s);
+    }
+
     window.jbTmSync = () => {
       const k = pressed();
       for (const [id, x] of nodeEls) x.setAttribute('aria-pressed', id === k ? 'true' : 'false');
       for (const [id, x] of prodEls) x.setAttribute('aria-pressed', id === k ? 'true' : 'false');
-      el.querySelectorAll('.jb-tmcol').forEach((c) => c.classList.toggle('dim', !!window.jbLine && c.dataset.line !== window.jbLine));
-      hdr.querySelectorAll('button.jb-tmlane').forEach((h) => h.setAttribute('aria-pressed', window.jbLine === h.dataset.line ? 'true' : 'false'));
       applyDim(rest());
       // the picked item's details, in a card beside it
       let r = null;
-      if (k && pos.get(k) && nodeEls.get(k)) { const a = pos.get(k), hh = Math.max(a.r, 16); r = {x: a.x - a.r, y: a.y - hh, w: Math.min(nodeEls.get(k).offsetWidth, laneW - 20), h: 2 * hh}; }
-      else if (k && prodPos.get(k)) { const q = prodPos.get(k); r = {x: q.x, y: q.y, w: q.w, h: q.h}; }
+      if (k && geo.get(k) && nodeEls.get(k)) r = boxOf(k);
+      else if (k && prodEls.get(k)) { const x = prodEls.get(k); r = {x: x.offsetLeft, y: x.offsetTop, w: x.offsetWidth, h: x.offsetHeight}; }
       pinAt(el, 'map', r);
     };
     window.jbTmSync();
     el.append(tip);
+    // on a narrow screen the map opens with today at the right edge of its box, where the open work is
+    const sc = el.parentElement;
+    if (!window.jbTmScrolled && sc.clientWidth && sc.clientWidth < W && !window.jbTest) {
+      window.jbTmScrolled = true;
+      const extra = W - sc.clientWidth;
+      sc.scrollLeft = extra <= gapP + PW + padR ? extra : Math.max(0, Math.min(extra, xNow + 24 - sc.clientWidth));
+    }
     // Escape closes the map's tooltip (one listener for the page, whatever the number of redraws)
     window.jbTmEsc = () => { if (!tip.hidden) { tip.hidden = true; applyDim(rest()); } };
     if (!window.jbTmEscOn) { window.jbTmEscOn = true; document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.jbTmEsc) window.jbTmEsc(); }); }
   });
-
   // results of a test's fits as a small table: one row per group, one column per label
   const resultsTable = (n, fits) => {
     const mine = fits.filter((f) => f.project === n.live);

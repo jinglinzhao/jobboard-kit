@@ -1,7 +1,10 @@
 """The user's batch jobs, read from the scheduler. Each job becomes one dict:
 
     job_id, name, state ('running' | 'waiting' | other words in lower case), queue, host, slots,
-    submitted, started (ISO times), hours_running, hours_waiting, folder (working directory)
+    submitted, started (ISO times), hours_running, hours_waiting, folder (working directory),
+    cpu_eff (CPU time used / (run time x cores), in %), cpu_hours, run_hours
+
+CPU efficiency comes from LSF and PBS Pro; squeue does not report CPU time, so Slurm jobs show none.
 
 Supported: lsf (bjobs -json), slurm (squeue), pbs (PBS Pro: qstat -f -F json), none, and file:<path> (a JSON list of
 jobs in the format above, for tests, demos, or a scheduler you read with your own script).
@@ -28,13 +31,28 @@ def _run(cmd):
     return res.stdout
 
 
+def secs(s):
+    """Seconds from a scheduler time: HH:MM:SS (hours may pass 99) or 'N second(s)'."""
+    s = str(s or '').strip()
+    m = re.match(r'^(\d+):(\d+):(\d+)', s)
+    if m:
+        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+    m = re.match(r'^([\d.]+)\s*sec', s)
+    return float(m.group(1)) if m else None
+
+
 def _finish(job):
     s, r = job.get('_submit'), job.get('_start')
     job['submitted'], job['started'] = iso(s), iso(r)
     job['hours_running'] = hours(r, NOW) if job['state'] == 'running' and r else None
     job['hours_waiting'] = hours(s, r or NOW) if s else None
-    job.pop('_submit', None)
-    job.pop('_start', None)
+    # CPU efficiency: CPU time over run time times cores, once a job has run for ten minutes
+    cpu, run, n = job.get('_cpu_s'), job.get('_run_s'), job.get('slots')
+    job['cpu_eff'] = round(100.0 * cpu / (run * n)) if cpu is not None and run and run >= 600 and n else None
+    job['cpu_hours'] = round(cpu / 3600.0, 1) if cpu is not None else None
+    job['run_hours'] = round(run / 3600.0, 1) if run else None
+    for k in ('_submit', '_start', '_cpu_s', '_run_s'):
+        job.pop(k, None)
     return job
 
 
@@ -56,12 +74,13 @@ def parse_lsf(text):
                             'state': {'RUN': 'running', 'PEND': 'waiting'}.get(r.get('STAT'), (r.get('STAT') or '').lower()),
                             'queue': r.get('QUEUE'), 'host': host, 'slots': int(r.get('NALLOC_SLOT') or 0) or None,
                             '_submit': t(r.get('SUBMIT_TIME')), '_start': t(r.get('START_TIME')),
+                            '_cpu_s': secs(r.get('CPU_USED')), '_run_s': secs(r.get('RUN_TIME')),
                             'folder': r.get('SUB_CWD')}))
     return out
 
 
 def lsf(user):
-    fields = 'jobid stat queue job_name exec_host nalloc_slot submit_time start_time run_time sub_cwd'
+    fields = 'jobid stat queue job_name exec_host nalloc_slot submit_time start_time run_time cpu_used sub_cwd'
     return parse_lsf(_run(['bjobs', '-u', user, '-json', '-o', fields]))
 
 
@@ -114,6 +133,8 @@ def parse_pbs(text, user):
                             'queue': j.get('queue'), 'host': host,
                             'slots': int((j.get('Resource_List') or {}).get('ncpus') or 0) or None,
                             '_submit': t(j.get('qtime')), '_start': t(j.get('stime')),
+                            '_cpu_s': secs((j.get('resources_used') or {}).get('cput')),
+                            '_run_s': secs((j.get('resources_used') or {}).get('walltime')),
                             'folder': (j.get('Variable_List') or {}).get('PBS_O_WORKDIR')}))
     return out
 
@@ -128,7 +149,7 @@ def read_file(path):
         jobs = json.load(f)
     for j in jobs:
         for k in ('job_id', 'name', 'state', 'queue', 'host', 'slots', 'submitted', 'started', 'hours_running',
-                  'hours_waiting', 'folder'):
+                  'hours_waiting', 'folder', 'cpu_eff', 'cpu_hours', 'run_hours'):
             j.setdefault(k, None)
     return jobs
 

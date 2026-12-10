@@ -17,13 +17,16 @@ class Schedulers(unittest.TestCase):
         text = json.dumps({'RECORDS': [
             {'JOBID': '1', 'STAT': 'RUN', 'QUEUE': 'hpc', 'JOB_NAME': 'scan_a', 'EXEC_HOST': '8*n-62-1',
              'NALLOC_SLOT': '8', 'SUBMIT_TIME': 'Dec  9 10:00:00 2026', 'START_TIME': 'Dec  9 11:00:00 2026 L',
-             'SUB_CWD': '/w'},
+             'RUN_TIME': '10:00:00', 'CPU_USED': '72:00:00', 'SUB_CWD': '/w'},
             {'JOBID': '2', 'STAT': 'PEND', 'QUEUE': 'hpc', 'JOB_NAME': 'scan_b', 'EXEC_HOST': '-',
              'NALLOC_SLOT': '', 'SUBMIT_TIME': 'Dec  9 10:00:00 2026', 'START_TIME': '-', 'SUB_CWD': '/w'}]})
         a, b = schedulers.parse_lsf(text)
         self.assertEqual((a['state'], a['host'], a['slots']), ('running', 'n-62-1', 8))
         self.assertEqual(a['hours_waiting'], 1.0)
-        self.assertEqual((b['state'], b['host'], b['started']), ('waiting', None, None))
+        self.assertEqual((a['cpu_eff'], a['cpu_hours'], a['run_hours']), (90, 72.0, 10.0))
+        self.assertEqual((b['state'], b['host'], b['started'], b['cpu_eff']), ('waiting', None, None, None))
+        self.assertEqual((schedulers.secs('125:30:00'), schedulers.secs('42 second(s)'), schedulers.secs('-')),
+                         (451800, 42.0, None))
 
     def test_slurm(self):
         text = ('11\tRUNNING\tnormal\tnode3\t16\t2026-12-09T10:00:00\t2026-12-09T10:30:00\t/w\tfit A|1\n'
@@ -37,12 +40,14 @@ class Schedulers(unittest.TestCase):
         text = json.dumps({'Jobs': {
             '7.srv': {'Job_Name': 'x_1', 'Job_Owner': 'me@login', 'job_state': 'R', 'queue': 'workq',
                       'exec_host': 'cn1/0*4', 'Resource_List': {'ncpus': 4}, 'qtime': 'Wed Dec  9 10:00:00 2026',
-                      'stime': 'Wed Dec  9 10:06:00 2026', 'Variable_List': {'PBS_O_WORKDIR': '/w'}},
+                      'stime': 'Wed Dec  9 10:06:00 2026', 'Variable_List': {'PBS_O_WORKDIR': '/w'},
+                      'resources_used': {'cput': '03:00:00', 'walltime': '01:00:00'}},
             '8.srv': {'Job_Name': 'y', 'Job_Owner': 'other@login', 'job_state': 'Q'}}})
         jobs = schedulers.parse_pbs(text, 'me')
         self.assertEqual(len(jobs), 1)
         self.assertEqual((jobs[0]['job_id'], jobs[0]['host'], jobs[0]['slots'], jobs[0]['hours_waiting']),
                          ('7', 'cn1', 4, 0.1))
+        self.assertEqual(jobs[0]['cpu_eff'], 75)
 
 
 class Board(unittest.TestCase):

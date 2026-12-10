@@ -4,7 +4,7 @@
 cluster, which fits have finished or died, what each test asked and found, what led to what, where the work ended
 up (code in use, a rule, a result, or nothing), and which decisions still wait for you.
 
-![The board and the map of the demo](assets/board.png)
+![The map of the demo](assets/board.png)
 
 It is three small things:
 
@@ -13,9 +13,10 @@ It is three small things:
 2. **A registry**: one small JSON file per test, production run, code change, decision or discussion. This is the
    part that makes the board more than a queue monitor: each item says what it asks, what it builds on and where
    it ended up. With the Claude Code plugin, Claude writes these as it works.
-3. **A page**: the board (five columns: waiting for you, ongoing, adopted, not adopted, stopped), a map of what led
-   to what, a timeline, threads, one tile per fit, queues and jobs. One self-contained HTML file, or a claude.ai
-   dashboard artifact.
+3. **A page**: a map of what led to what (each place work ended up is a trunk; tests, code changes and decisions
+   grow out of it as branches over time, and adopted work grafts back in), the board (five columns: waiting for
+   you, ongoing, adopted, not adopted, stopped), a timeline, threads, one tile per fit, queues, and jobs with their
+   CPU efficiency. One self-contained HTML file, or a claude.ai dashboard artifact.
 
 ## Try it (one minute, no cluster needed)
 

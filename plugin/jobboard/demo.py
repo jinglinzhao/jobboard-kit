@@ -126,7 +126,8 @@ def make(home):
         if st == 'run':
             jobs.append({'job_id': str(81000 + i), 'name': name, 'state': 'running', 'queue': 'normal',
                          'host': 'node%02d' % (3 + i), 'slots': 8, 'submitted': _t(9 + i), 'started': _t(6 + i),
-                         'hours_running': 6 + i, 'hours_waiting': 3, 'folder': d})
+                         'hours_running': 6 + i, 'hours_waiting': 3, 'folder': d, 'cpu_eff': 91 - 3 * (i % 4),
+                         'cpu_hours': round(8 * (6 + i) * (0.91 - 0.03 * (i % 4)), 1), 'run_hours': 6 + i})
         if st == 'wait':
             jobs.append({'job_id': str(81000 + i), 'name': name, 'state': 'waiting', 'queue': 'normal', 'host': None,
                          'slots': 8, 'submitted': _t(2), 'started': None, 'hours_running': None,
@@ -146,11 +147,14 @@ def make(home):
                          'queue': 'long', 'host': 'node%02d' % (20 + i) if st == 'run' else None, 'slots': 16,
                          'submitted': _t(5), 'started': _t(4) if st == 'run' else None,
                          'hours_running': 4 if st == 'run' else None, 'hours_waiting': 1 if st == 'run' else 5,
-                         'folder': d})
+                         'folder': d, 'cpu_eff': (96 if 'new' in n else 62) if st == 'run' else None,
+                         'cpu_hours': (61.4 if 'new' in n else 39.7) if st == 'run' else None,
+                         'run_hours': 4 if st == 'run' else None})
     for k in range(3):                                         # jobs nobody has described yet
         jobs.append({'job_id': str(83000 + k), 'name': 'mock_%d' % k, 'state': 'running', 'queue': 'normal',
                      'host': 'node40', 'slots': 4, 'submitted': _t(1), 'started': _t(0.5), 'hours_running': 0.5,
-                     'hours_waiting': 0.5, 'folder': os.path.join(home, 'work/analysis/mocks')})
+                     'hours_waiting': 0.5, 'folder': os.path.join(home, 'work/analysis/mocks'), 'cpu_eff': 88 + k,
+                     'cpu_hours': round(4 * 0.5 * (0.88 + k / 100), 1), 'run_hours': 0.5})
     _write(os.path.join(home, 'jobs.json'), json.dumps(jobs, indent=1))
     times = {}
     for i, ((g, n), st) in enumerate(sorted(plan.items())):
