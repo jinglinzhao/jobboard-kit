@@ -7,6 +7,26 @@
 .jb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
 .jb-lede { margin: 0; max-width: 72ch; font-size: var(--cds-font-size-body); line-height: 1.55; }
 .jb-lede b, .jb-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+/* headline numbers: two small tables (cluster, fits) side by side, stacked when narrow. Each column is
+   tinted with the colour that state has across the board (running = series colour, waiting = muted,
+   finished = ok); the numbers stay in the text colour. */
+.jb-kpis { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); --k-run: var(--color-fg-muted); }
+.jb-kpig { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.jb-kpig-3 { flex: 3 1 330px; }
+.jb-kpig-2 { flex: 2 1 230px; }
+.jb-kpicap { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.jb-kpibox { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; background: var(--color-panel); }
+.jb-kpi { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.jb-kpi .k-run { --kc: var(--k-run); }
+.jb-kpi .k-wait { --kc: var(--cds-chart-muted); }
+.jb-kpi .k-done { --kc: var(--color-ok); }
+.jb-kpi th, .jb-kpi td { background: color-mix(in srgb, var(--kc) 14%, var(--color-panel)); text-align: left; }
+.jb-kpi th + th, .jb-kpi td + td { border-left: 1px solid var(--color-border-line); }
+.jb-kpi th { border-top: 4px solid var(--kc); padding: 8px 14px 0; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); vertical-align: top; }
+.jb-kpi td { padding: 2px 14px 12px; color: var(--color-fg); font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; white-space: nowrap; }
+.jb-kpi td b { font-weight: 600; font-variant-numeric: normal; }
+.jb-kpiof { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+.jb-kpiof b { font-weight: var(--cds-font-weight-medium); }
 .jb-stamp, .jb-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; max-width: 78ch; line-height: 1.5; }
 .jb-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
 .jb-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
@@ -82,6 +102,10 @@
 .jb-table th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
 .jb-table td { padding: 5px 10px; border-bottom: 1px solid color-mix(in srgb, var(--color-border-line) 60%, transparent); white-space: nowrap; }
 .jb-table td.num, .jb-table th.num { text-align: right; }
+.jb-eff { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.jb-effbar { position: relative; flex: none; width: 64px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--cds-chart-muted) 40%, transparent); }
+.jb-efffill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.jb-effv { min-width: 3.6em; text-align: right; }
 .jb-table td.jb-low { color: color-mix(in srgb, var(--color-warn) 70%, var(--color-fg)); font-weight: var(--cds-font-weight-medium); }
 .jb-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--color-border-line); }
 .jb-filter { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; font-size: var(--cds-font-size-caption); }
@@ -278,7 +302,29 @@
 <div class="jb">
   <header class="jb-head" id="top">
     <h1 class="jb-title" id="jb-title">Job Board</h1>
-    <p class="jb-lede" id="takeaway"><b data-draw="num" data-source="totals" data-field="running" data-row="0" class="dash-skeleton">—</b> jobs are running on <b data-draw="num" data-source="totals" data-field="cores" data-row="0" class="dash-skeleton">—</b> cores and <b data-draw="num" data-source="totals" data-field="waiting" data-row="0" class="dash-skeleton">—</b> are waiting. Of the <b data-draw="num" data-source="fit_all" data-field="total" data-row="0" class="dash-skeleton">—</b> fits on the board, <b data-draw="num" data-source="fit_all" data-field="finished" data-row="0" class="dash-skeleton">—</b> have finished and <b data-draw="num" data-source="fit_all" data-field="running" data-row="0" class="dash-skeleton">—</b> are running.</p>
+    <div class="jb-kpis" id="takeaway">
+      <div class="jb-kpig jb-kpig-3">
+        <div class="jb-kpicap" id="kpi-cluster">On the cluster now</div>
+        <div class="jb-kpibox"><table class="jb-kpi" aria-labelledby="kpi-cluster">
+          <tr><th scope="col" class="k-run">Jobs running</th><th scope="col" class="k-run">Cores in use</th><th scope="col" class="k-wait">Jobs waiting</th></tr>
+          <tr>
+            <td class="k-run"><b data-draw="num" data-source="totals" data-field="running" data-row="0" class="dash-skeleton">—</b></td>
+            <td class="k-run"><b data-draw="num" data-source="totals" data-field="cores" data-row="0" class="dash-skeleton">—</b></td>
+            <td class="k-wait"><b data-draw="num" data-source="totals" data-field="waiting" data-row="0" class="dash-skeleton">—</b></td>
+          </tr>
+        </table></div>
+      </div>
+      <div class="jb-kpig jb-kpig-2">
+        <div class="jb-kpicap" id="kpi-fits">Fits on the board</div>
+        <div class="jb-kpibox"><table class="jb-kpi" aria-labelledby="kpi-fits">
+          <tr><th scope="col" class="k-done">Finished</th><th scope="col" class="k-run">Running</th></tr>
+          <tr>
+            <td class="k-done"><b data-draw="num" data-source="fit_all" data-field="finished" data-row="0" class="dash-skeleton">—</b><span class="jb-kpiof"> of <b data-draw="num" data-source="fit_all" data-field="total" data-row="0" class="dash-skeleton">—</b></span></td>
+            <td class="k-run"><b data-draw="num" data-source="fit_all" data-field="running" data-row="0" class="dash-skeleton">—</b></td>
+          </tr>
+        </table></div>
+      </div>
+    </div>
     <p class="jb-stamp">Snapshot taken <span data-draw="stamp">—</span> on <span id="jb-cluster">the cluster</span>. <span id="jb-refresh">Run jobboard collect to refresh it.</span></p>
   </header>
 
@@ -309,14 +355,14 @@
       <div class="jb-tmtools">
         <label class="jb-tmfind">Find <select id="tmfind" data-draw="tmfind" data-source="tests"></select></label>
         <div class="jb-shapes" aria-label="Key">
-          <span class="jb-shape"><svg class="jb-endkey" data-end="graft" data-st="adopted" width="30" height="16" aria-hidden="true"></svg>Adopted: grafts back into its trunk</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="dot" data-st="adopted" width="30" height="16" aria-hidden="true"></svg>Adopted, not in any of the boxes</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="bud" data-st="running" width="30" height="16" aria-hidden="true"></svg>Ongoing</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="ask" data-st="waiting" width="30" height="16" aria-hidden="true"></svg>Waiting for you</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="dot" data-st="done" width="30" height="16" aria-hidden="true"></svg>Not adopted: steered the next step or not taken up</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="ring" data-st="done" width="30" height="16" aria-hidden="true"></svg>In the code, not used now</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="cross" data-st="stopped" width="30" height="16" aria-hidden="true"></svg>Stopped or dropped</span>
-          <span class="jb-shape"><svg class="jb-endkey" data-end="loose" data-st="waiting" width="30" height="16" aria-hidden="true"></svg>Dashed sprout: not linked to that box, shown with its line of work</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="graft" data-st="adopted" width="30" height="16" aria-hidden="true"></svg>Adopted: grafts back into its trunk</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="dot" data-st="adopted" width="30" height="16" aria-hidden="true"></svg>Adopted, not in any of the boxes</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="bud" data-st="running" width="30" height="16" aria-hidden="true"></svg>Ongoing</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="ask" data-st="waiting" width="30" height="16" aria-hidden="true"></svg>Waiting for you</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="dot" data-st="done" width="30" height="16" aria-hidden="true"></svg>Not adopted: steered the next step or not taken up</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="ring" data-st="done" width="30" height="16" aria-hidden="true"></svg>In the code, not used now</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="cross" data-st="stopped" width="30" height="16" aria-hidden="true"></svg>Stopped or dropped</span>
+          <span class="jb-shape"><svg class="jb-endkey" data-draw="endkey" data-end="loose" data-st="waiting" width="30" height="16" aria-hidden="true"></svg>Dashed sprout: not linked to that box, shown with its line of work</span>
           <span class="gap"></span>
           <span class="jb-shape"><i class="dot" data-st="done" data-shape="test"></i>Test or fits</span>
           <span class="jb-shape"><i class="dot" data-st="done" data-shape="code"></i>Code change</span>
@@ -403,7 +449,7 @@
         <tbody data-draw="jobrows"></tbody>
       </table>
     </div>
-    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. Values under 75 %, a common target on shared clusters, are marked. Jobs that ran for less than ten minutes show none. Jobs are listed from oldest to newest, by when they were submitted.</p>
+    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. The bar shows it out of 100 %; values under 75 %, a common target on shared clusters, are marked in amber. Jobs that ran for less than ten minutes show none. Jobs are listed from oldest to newest, by when they were submitted.</p>
   </section>
 
   <section class="jb-sec" id="sessions" hidden>
@@ -558,6 +604,12 @@
     }
     const v = row ? row[el.dataset.field] : null;
     el.textContent = v == null ? '0' : (typeof v === 'number' ? fmtInt(v) : String(v));
+  });
+
+  // headline tables: running work wears the series colour, as on the fit tiles and the job pills.
+  // Not a drawing: the numbers inside are drawings, and a drawing inside another is never called.
+  (dash.onData || ((fn) => fn()))(() => {
+    if (C() && C()[0]) document.querySelectorAll('#takeaway').forEach((el) => el.style.setProperty('--k-run', C()[0]));
   });
 
   dash.draw('stamp', (el) => {
@@ -892,9 +944,18 @@
           // CPU time over run time times cores; under 75 % (the cluster's target) is marked
           if (j.cpu_eff == null) td.textContent = '—';
           else {
-            td.textContent = j.cpu_eff + ' %';
+            // a bar out of 100 %, amber under the 75 % target, then the number
+            const low = j.cpu_eff < EFF_TARGET;
+            const box = document.createElement('span'); box.className = 'jb-eff';
+            const bar = document.createElement('span'); bar.className = 'jb-effbar'; bar.setAttribute('aria-hidden', 'true');
+            const fill = document.createElement('span'); fill.className = 'jb-efffill';
+            fill.style.width = Math.max(0, Math.min(100, j.cpu_eff)) + '%';
+            fill.style.background = low ? 'var(--color-warn)' : C()[0];
+            bar.append(fill);
+            const val = document.createElement('span'); val.className = 'jb-effv'; val.textContent = j.cpu_eff + ' %';
+            box.append(bar, val); td.append(box);
             td.title = j.cpu_hours + ' CPU hours in ' + j.run_hours + ' h on ' + j.slots + (j.slots === 1 ? ' core' : ' cores');
-            if (j.cpu_eff < 75) td.classList.add('jb-low');
+            if (low) td.classList.add('jb-low');
           }
         }
         else td.textContent = v;
@@ -905,6 +966,7 @@
     }
     if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = 'No jobs match.'; tr.append(td); el.append(tr); }
   });
+  const EFF_TARGET = 75;   // a common CPU efficiency target on shared clusters, in %
   // oldest first, by submission time; a job with no submission time goes last
   function submitAt(j) { const t = Date.parse(j.submitted || ''); return isNaN(t) ? Number.MAX_SAFE_INTEGER : t; }
   function swatchPill(pill, state) {
@@ -1012,7 +1074,8 @@
     else if (end === 'bud') { add('circle', {cx: x, cy: y, r: 7.5, class: 'jb-tmbud'}, {fill: 'none', stroke: col, strokeWidth: 1.3}); add('circle', {cx: x, cy: y, r: 4.2}, {fill: col}); }
     else if (end === 'ask') add('rect', {x: x - 4.3, y: y - 4.3, width: 8.6, height: 8.6, transform: 'rotate(45 ' + x + ' ' + y + ')'}, {fill: 'var(--color-panel)', stroke: col, strokeWidth: 2});
   };
-  document.querySelectorAll('svg.jb-endkey[data-end]').forEach((k) => {
+  dash.draw('endkey', (k) => {
+    k.replaceChildren();
     const NS = 'http://www.w3.org/2000/svg', col = boardColor(k.dataset.st), end = k.dataset.end;
     const line = (d, style) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); Object.assign(e.style, {fill: 'none', strokeLinecap: 'round'}, style); k.append(e); };
     if (end === 'loose') {
