@@ -403,7 +403,7 @@
         <tbody data-draw="jobrows"></tbody>
       </table>
     </div>
-    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. Values under 75 %, a common target on shared clusters, are marked. Jobs that ran for less than ten minutes show none.</p>
+    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. Values under 75 %, a common target on shared clusters, are marked. Jobs that ran for less than ten minutes show none. Jobs are listed from oldest to newest, by when they were submitted.</p>
   </section>
 
   <section class="jb-sec" id="sessions" hidden>
@@ -879,7 +879,7 @@
     const pSel = document.getElementById('jobproj'), sSel = document.getElementById('jobstate');
     const p = pSel ? pSel.value : '', s = sSel ? sSel.value : '';
     const rows = J.data.filter((j) => (!p || j.project === p) && (!s || j.state === s))
-      .sort((a, b) => d3.ascending(a.state === 'running' ? 0 : 1, b.state === 'running' ? 0 : 1) || d3.ascending(a.name, b.name));
+      .sort((a, b) => (submitAt(a) - submitAt(b)) || String(a.job_id).localeCompare(String(b.job_id), undefined, {numeric: true}));
     el.replaceChildren();
     for (const j of rows) {
       const tr = document.createElement('tr');
@@ -905,6 +905,8 @@
     }
     if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = 'No jobs match.'; tr.append(td); el.append(tr); }
   });
+  // oldest first, by submission time; a job with no submission time goes last
+  function submitAt(j) { const t = Date.parse(j.submitted || ''); return isNaN(t) ? Number.MAX_SAFE_INTEGER : t; }
   function swatchPill(pill, state) {
     const c = state === 'running' ? C()[0] : 'var(--cds-chart-muted)';
     pill.style.borderColor = c;
