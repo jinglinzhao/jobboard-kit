@@ -15,8 +15,8 @@ The board has three parts. Explain them to the user in two sentences, then build
 3. **A page**: either a self-contained HTML file (`out/board.html`, opens anywhere), or a claude.ai dashboard
    artifact that the user can share inside their organisation.
 
-The command line is `python3 "${CLAUDE_PLUGIN_ROOT}/bin/jobboard"` (call it JB below). It needs only Python 3
-(3.11+ for TOML; with an older Python, write `jobboard.json` with the same keys instead). It only reads: it never
+The command line is `python3 "${CLAUDE_PLUGIN_ROOT}/bin/jobboard"` (call it JB below). It needs only Python 3.8
+or newer, with no packages. It only reads: it never
 submits, stops or changes a job, so it is safe to run on a login node.
 
 ## Steps

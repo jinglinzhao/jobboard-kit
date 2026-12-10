@@ -1,4 +1,5 @@
-"""Reading jobboard.toml (or jobboard.json on Python < 3.11, which has no TOML reader).
+"""Reading jobboard.toml (or jobboard.json). Python 3.11 and newer read TOML with tomllib; older Python with the
+small reader in minitoml.py.
 
 The board folder ("home") holds the config, the registry folder and out/. It is found from, in order:
 --home, $JOBBOARD_HOME, the current folder if it has a config, ~/jobboard.
@@ -11,6 +12,8 @@ try:
     import tomllib
 except ImportError:                                  # Python < 3.11
     tomllib = None
+
+from . import minitoml
 
 NAMES = ('jobboard.toml', 'jobboard.json')
 
@@ -51,10 +54,15 @@ def load(home):
     if p is None:
         raise SystemExit('No jobboard.toml in %s. Run "jobboard init" there first.' % home)
     if p.endswith('.toml'):
-        if tomllib is None:
-            raise SystemExit('%s needs Python 3.11 or newer to read TOML; convert it to jobboard.json.' % p)
-        with open(p, 'rb') as f:
-            raw = tomllib.load(f)
+        try:
+            if tomllib is not None:
+                with open(p, 'rb') as f:
+                    raw = tomllib.load(f)
+            else:
+                with open(p, encoding='utf-8') as f:
+                    raw = minitoml.loads(f.read())
+        except (ValueError, minitoml.TOMLError) as e:     # tomllib.TOMLDecodeError is a ValueError
+            raise SystemExit('%s: %s' % (p, e))
     else:
         with open(p) as f:
             raw = json.load(f)

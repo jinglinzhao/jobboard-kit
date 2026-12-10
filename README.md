@@ -40,12 +40,17 @@ jobboard --home ~/jobboard refresh   # writes out/board.html
 Then refresh it every 10 to 30 minutes: a cron line where login-node cron is allowed, or Slurm's `scrontab`.
 `jobboard static --fetch` writes a page that reads `out/snapshot.json` beside it, for a web folder or shared drive.
 
+**Opening the page from your laptop.** `out/board.html` is one file with its data inside, so it opens in any
+browser once you can reach it: through the cluster's home drive if your laptop mounts it, or by copying it after
+each refresh, for example `scp <login node>:jobboard/out/board.html ~/Desktop/` (the page needs internet for d3).
+
 Registry items are plain JSON files; `jobboard new <id> --kind test|discussion` starts one from a template.
 The fields and status words are in [plugin/docs/registry.md](plugin/docs/registry.md); following fit folders
 (markers, progress regexes for dynesty, emcee and others, result files) in [plugin/docs/fits.md](plugin/docs/fits.md).
 
-Python 3.8 or newer; 3.11 or newer to read `jobboard.toml` (with older Python, write the same keys as
-`jobboard.json`). No packages to install. The page loads d3 from cdnjs.
+Python 3.8 or newer, with no packages to install (tested on 3.9, the default on many clusters, and 3.11). Python
+3.11 and newer read `jobboard.toml` with the standard `tomllib`; older Python uses a small reader built into the
+kit. The page loads d3 from cdnjs.
 
 ## With Claude Code
 

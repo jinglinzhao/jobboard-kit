@@ -9,7 +9,50 @@ import unittest
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'plugin'))
 
-from jobboard import build, config, demo, registry, schedulers, snapshot  # noqa: E402
+from jobboard import build, config, demo, minitoml, registry, schedulers, snapshot  # noqa: E402
+
+try:
+    import tomllib
+except ImportError:                                   # Python < 3.11
+    tomllib = None
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(HERE, 'data', 'tricky.toml'), encoding='utf-8') as _f:
+    TRICKY = _f.read()
+TRICKY_EXPECTED = {
+    'title': 'Job "Board" \u00e9', 'n': 1000, 'f': -2500.0, 'h': 255, 'yes': True, 'path': r'C:\no\escape',
+    'arr': ['a', 'b', 'c'], 'nested': [[1, 2], [3]], 'inline': {'a': 1, 'b': {'c': 'x'}},
+    'ml': 'line1 still line1\nline2', 'lit': r'raw\n', 'quoted key': 1, 'a': {'b': {'c': 2}},
+    'progress': r'it (?P<done>\d+)/(?P<total>\d+) .*logZ=(?P<value>[-0-9.]+)',
+    'projects': [{'id': 'p1', 'fits': {'glob': 'runs/*'}}, {'id': 'p2'}], 'tbl': {'x': 1, 'sub': {'y': []}}}
+
+
+class MiniToml(unittest.TestCase):
+    """The built-in TOML reader (used on Python < 3.11) must read what tomllib reads."""
+
+    def texts(self):
+        out = [TRICKY, demo.CONFIG.replace('{home}', '/home/someone/board')]
+        with open(os.path.join(HERE, '..', 'plugin', 'jobboard', 'templates', 'jobboard.toml')) as f:
+            out.append(f.read())
+        with open(os.path.join(HERE, '..', 'plugin', 'docs', 'fits.md')) as f:
+            out.append(f.read().split('```toml')[1].split('```')[0])
+        return out
+
+    def test_expected(self):
+        self.assertEqual(minitoml.loads(TRICKY), TRICKY_EXPECTED)
+
+    def test_same_as_tomllib(self):
+        if tomllib is None:
+            self.skipTest('no tomllib before Python 3.11')
+        for text in self.texts():
+            self.assertEqual(minitoml.loads(text), tomllib.loads(text))
+
+    def test_errors(self):
+        for text, word in (('a = 2026-12-10\n', 'line 1: dates'), ('a = "open\n', 'line 1: a string'),
+                           ('x = 1\nx = 2\n', "line 2: 'x' is set twice"), ('[t]\na = 1 b\n', 'line 2')):
+            with self.assertRaises(minitoml.TOMLError) as e:
+                minitoml.loads(text)
+            self.assertIn(word, str(e.exception))
 
 
 class Schedulers(unittest.TestCase):
@@ -93,10 +136,12 @@ class Board(unittest.TestCase):
 
     def test_pages(self):
         snapshot.collect(self.cfg)
-        page = open(build.write_page(self.cfg)).read()
+        with open(build.write_page(self.cfg)) as f:
+            page = f.read()
         self.assertIn('"title": "Job Board (demo)"', page)
         self.assertIn('["analysis", "Data analysis"]', page)
-        html = open(build.write_static(self.cfg)).read()
+        with open(build.write_static(self.cfg)) as f:
+            html = f.read()
         self.assertIn('window.JB_SNAPSHOT = {', html)
         self.assertNotIn('<meta name="dash-', html)
         self.assertNotIn('</script><', html.split('window.JB_SNAPSHOT = ', 1)[1].split(';\n', 1)[0])
