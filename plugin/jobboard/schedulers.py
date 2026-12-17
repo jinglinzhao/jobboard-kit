@@ -18,11 +18,19 @@ import subprocess
 from .util import NOW, TZ, hours, iso
 
 
+BIN = None   # jobboard.toml scheduler_bin: the folder of bjobs / squeue / qstat, when the shell has no scheduler profile
+
+
 def _run(cmd):
+    env = None
+    if BIN:
+        env = dict(os.environ, PATH=os.path.expanduser(BIN) + os.pathsep + os.environ.get('PATH', ''))
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=90, env=env)
     except FileNotFoundError:
-        raise SystemExit('%s not found: is the scheduler set right in jobboard.toml (scheduler = ...)?' % cmd[0])
+        raise SystemExit('%s not found: is the scheduler set right in jobboard.toml (scheduler = ...)? If the command '
+                         'works in your login shell but not here, set scheduler_bin to its folder (run: dirname $(which '
+                         '%s) in the login shell).' % (cmd[0], cmd[0]))
     if res.returncode != 0 and not res.stdout.strip():
         msg = (res.stderr or '').strip()
         if re.search(r'no (unfinished )?job found|No jobs', msg, re.I):
@@ -155,6 +163,8 @@ def read_file(path):
 
 
 def jobs(cfg):
+    global BIN
+    BIN = cfg.get('scheduler_bin')
     s = cfg['scheduler']
     if s == 'lsf':
         return lsf(cfg['user'])

@@ -103,8 +103,12 @@ def board_info(cfg):
 
 
 def report(snap):
-    stopped = [f['project'] + '/' + f['fit'] for f in snap['fits'] if f['state'] == 'stopped']
+    stopped = [f['project'] + '/' + f['fit'] for f in snap['fits'] if f['state'] == 'stopped' and f.get('stop_reason') is None]
+    paused = [f['project'] + '/' + f['fit'] for f in snap['fits'] if f['state'] == 'stopped' and f.get('stop_reason') is not None]
     waiting = [t['title'] for t in snap['tests'] if str(t.get('status', '')).lower() == 'waiting for you']
-    return ('snapshot %s: jobs %d, fits %d, registry items %d\nstopped without result: %s\nwaiting for you: %s' % (
-        snap['generated'], len(snap['jobs']), len(snap['fits']), len(snap['tests']),
-        ', '.join(stopped) or 'none', '; '.join(waiting) or 'nothing'))
+    unmapped = [p['project'] for p in snap['projects'] if str(p.get('project_id', '')).startswith('new-')]
+    return ('snapshot %s: jobs %d, fits %d, registry items %d\nstopped without result: %s\nstopped on purpose: %s\n'
+            'jobs of no project: %s\nwaiting for you: %s' % (
+                snap['generated'], len(snap['jobs']), len(snap['fits']), len(snap['tests']),
+                ', '.join(stopped) or 'none', '%d fit(s)' % len(paused) if paused else 'none',
+                ', '.join(unmapped) or 'none', '; '.join(waiting) or 'nothing'))

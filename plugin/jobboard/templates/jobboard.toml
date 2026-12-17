@@ -3,6 +3,8 @@
 title = "Job Board"
 cluster = "our cluster"            # shown under the title: "Snapshot taken ... on our cluster"
 scheduler = "slurm"                # lsf | slurm | pbs | none | file:jobs.json
+# scheduler_bin = "/opt/slurm/bin" # only if squeue/bjobs/qstat is missing in Claude's shell: its folder, from
+#                                  # `dirname $(which squeue)` in your login shell
 # user = "someone"                 # whose jobs to show; default: you
 claude = true                      # false hides the Claude Code parts (session list, "ask Claude" hints)
 
@@ -24,6 +26,9 @@ name = "Methods and code"
 match = ["code", "src"]
 
 # Projects: a batch of jobs you want followed, found by job-name prefix. Give each batch its own prefix.
+# A job belongs to the first project whose prefix matches, so list longer prefixes (run2_) before shorter ones
+# (run). Each project with fits gets its own tab, in this order; the first is shown when the page opens. A new run
+# of a test (new settings, a redo folder, a new prefix) is a new project, so its fits do not mix with the old ones.
 [[projects]]
 id = "scan"
 name = "Parameter scan"
@@ -38,6 +43,7 @@ what = "One fit per grid point; finished when every point has a result."
   job = "scan_{name}"              # the job name of each fit ({name} = folder name, {parent}, {rel})
   group = "{parent}"               # tiles are grouped in rows by this
   label = "{name}"                 # the word on the tile
+  # stopped = "STOPPED"            # a file you write when you stop a fit on purpose; its text is the reason
   done = "DONE"                    # a file that exists once the fit has finished
   # results = "SAMPLED"            # a file that exists once the work is done but results are still being written
   log = "run.log"                  # its tail gives progress; its existence means the fit has started

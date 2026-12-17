@@ -109,6 +109,10 @@ class Board(unittest.TestCase):
         self.assertEqual(states[('scan', 'medium/n128')], 'running')
         self.assertEqual(states[('scan', 'wide/n128')], 'waiting')
         self.assertEqual(states[('scan', 'wide/n64')], 'stopped')
+        self.assertEqual(states[('scan', 'wide/n256')], 'stopped')
+        reason = {(f['project'], f['fit']): f.get('stop_reason') for f in snap['fits']}
+        self.assertIsNone(reason[('scan', 'wide/n64')])
+        self.assertIn('checkpoint kept', reason[('scan', 'wide/n256')])
         run = next(f for f in snap['fits'] if f['fit'] == 'medium/n128')
         self.assertTrue(0 < run['progress'] < 1 and run['value_now'] is not None)
         done = next(f for f in snap['fits'] if f['fit'] == 'narrow/n64')
@@ -117,7 +121,7 @@ class Board(unittest.TestCase):
         self.assertIn('auto-mock', ids)                        # undescribed jobs get their own item
         self.assertIn('prod-pipeline', ids)
         scan = next(t for t in snap['tests'] if t['id'] == 'width-scan')
-        self.assertEqual((scan['jobs_running'], scan['jobs_waiting']), (2, 2))
+        self.assertEqual((scan['jobs_running'], scan['jobs_waiting']), (2, 1))   # wide/n256 is paused
         self.assertEqual(scan['live'], 'scan')
         self.assertEqual([q['slot_limit'] for q in snap['queues']], [128, 64])
         self.assertTrue(snap['timeline'])

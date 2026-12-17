@@ -13,8 +13,12 @@ Never change the page's code, the registry items of other sessions' work, or any
 1. **Sessions (Claude Code only, optional)**: if `jobboard.toml` has `claude = true` and you have a tool that
    lists the user's Claude Code sessions, write `<folder>/sessions.json` as a list of
    `{"title", "state", "live", "lastActivityAt"}`, leaving side chats out.
-2. **Collect**: `JB collect`. It prints the snapshot time, fits that stopped without a result, and the
-   discussions waiting for the user.
+2. **Collect**: `JB collect`. It prints the snapshot time, fits that stopped without a result, fits stopped on
+   purpose, job prefixes no project matches, and the discussions waiting for the user.
+   If it names job prefixes of no project, find out what those jobs are (their folder, the registry, the
+   session that submitted them). When they are a new run of a followed test, add a `[[projects]]` entry for
+   them (above the old run, see `docs/fits.md`) or tell the user you could not place them; do not call a
+   refresh complete while a new run is shown only as a "New jobs" card.
 3. **Update the page**:
    - *File*: `JB static` (or `JB static --fetch` if the board is served from a web folder that holds
      `out/snapshot.json`). Copy `out/board.html` where the user publishes it, if they set that up.
@@ -30,5 +34,5 @@ Never change the page's code, the registry items of other sessions' work, or any
    - *First time on claude.ai*: create the artifact from the Dashboard artifact type (Artifact quickstart,
      intent "other") and follow the type's instructions; the page is `out/index.html` (`JB page`) and the data sets
      are the documents above. Save the artifact URL in `<folder>/ARTIFACT`.
-4. **Report in one line**: the snapshot time, fits that stopped without a result, and anything newly waiting for
-   the user. If a step failed, say which.
+4. **Report in one line**: the snapshot time, fits that stopped without a result, jobs of no project, and
+   anything newly waiting for the user. If a step failed, say which.

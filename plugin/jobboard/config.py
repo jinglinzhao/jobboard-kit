@@ -21,6 +21,7 @@ DEFAULTS = {
     'title': 'Job Board',
     'cluster': 'the cluster',
     'scheduler': 'lsf',            # lsf | slurm | pbs | none | file:<path to a JSON list of jobs>
+    'scheduler_bin': None,         # folder of the scheduler's commands, when they are not on PATH (no login profile)
     'user': None,                  # whose jobs; default: the current user
     'registry': 'registry',        # folder of the tests and discussions, relative to home
     'sessions_file': 'sessions.json',

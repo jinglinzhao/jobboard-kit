@@ -5,7 +5,8 @@ A fit's state comes from marker files and its job:
     results        the `results` file exists and the job is still alive (sampling over, results being written)
     running        its job runs
     waiting        its job waits in the queue
-    stopped        it started (its `started` file or log exists) but has no job and no `done` file
+    stopped        it started (its `started` file or log exists) but has no job and no `done` file, or its `stopped`
+                   file exists (stopped on purpose: the file's text is the reason, shown as stop_reason)
     not submitted  none of the above
 Progress, a live value and the phase come from the last match of the `progress` regex in the log's tail; the final
 result comes from `result_file` (JSON). See docs/fits.md.
@@ -56,8 +57,18 @@ def project_fits(pr, jobs_by_name, times):
         log = os.path.join(path, spec['log']) if spec.get('log') else None
         started_file = os.path.join(path, spec['started']) if spec.get('started') else log
         started = bool(started_file and os.path.exists(started_file))
+        stop_file = os.path.join(path, spec['stopped']) if spec.get('stopped') else None
+        stop_reason = None
+        if stop_file and os.path.exists(stop_file) and not done and not alive:
+            try:
+                with open(stop_file, errors='replace') as f:
+                    stop_reason = ' '.join(f.read(2000).split())[:300]
+            except OSError:
+                stop_reason = ''
         if done:
             state, phase = 'finished', 'done'
+        elif stop_reason is not None:
+            state, phase = 'stopped', 'stopped on purpose'
         elif res:
             state, phase = ('results', 'writing results') if alive else ('stopped', 'sampled, no results')
         elif alive == 'running':
@@ -115,6 +126,8 @@ def project_fits(pr, jobs_by_name, times):
                      'host': (job or {}).get('host'), 'cores': (job or {}).get('slots'),
                      'submitted': t.get('submitted'), 'started': t.get('started'), 'finished': t.get('finished'),
                      'hours_running': (job or {}).get('hours_running') if alive == 'running' else None,
+                     'cpu_hours': (job or {}).get('cpu_hours') if alive == 'running' else None,
+                     'stop_reason': stop_reason,
                      'folder': path})
     return rows
 

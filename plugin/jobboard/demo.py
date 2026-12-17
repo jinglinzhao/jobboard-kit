@@ -44,6 +44,7 @@ session = "Prior-width scan"
   group = "{parent}"
   label = "{name}"
   done = "DONE"
+  stopped = "STOPPED"
   log = "run.log"
   progress = 'it (?P<done>\\d+)/(?P<total>\\d+) +logZ=(?P<value>[-0-9.]+)'
   value_label = "log Z"
@@ -106,23 +107,25 @@ def make(home):
     _write(os.path.join(home, 'jobboard.toml'), CONFIG.replace('{home}', home.replace('\\', '/')))
     jobs = []
     scan = os.path.join(home, 'work/analysis/scan/runs')
-    # width x live points; finished, running, waiting, one stopped
+    # width x live points; finished, running, waiting, one stopped without result, one paused on purpose
     plan = {('narrow', 'n64'): 'done', ('narrow', 'n128'): 'done', ('narrow', 'n256'): 'done',
             ('medium', 'n64'): 'done', ('medium', 'n128'): 'run', ('medium', 'n256'): 'run',
-            ('wide', 'n64'): 'stop', ('wide', 'n128'): 'wait', ('wide', 'n256'): 'wait'}
+            ('wide', 'n64'): 'stop', ('wide', 'n128'): 'wait', ('wide', 'n256'): 'pause'}
     logz = {'narrow': -1203.4, 'medium': -1201.9, 'wide': -1202.6}
     for i, ((g, n), st) in enumerate(sorted(plan.items())):
         d = os.path.join(scan, g, n)
         os.makedirs(d, exist_ok=True)
         name = 'scan_%s_%s' % (g, n)
-        if st in ('done', 'run', 'stop'):
-            it = {'done': 4000, 'run': 1500 + 600 * i % 2000, 'stop': 900}[st]
+        if st in ('done', 'run', 'stop', 'pause'):
+            it = {'done': 4000, 'run': 1500 + 600 * i % 2000, 'stop': 900, 'pause': 1200}[st]
             _write(os.path.join(d, 'run.log'), ''.join('it %d/4000  logZ=%.2f\n' % (k, logz[g] - 40 + 40 * k / 4000)
                                                        for k in range(100, it + 1, 100)))
         if st == 'done':
             _write(os.path.join(d, 'result.json'), json.dumps({'logZ': round(logz[g] + 0.1 * i, 2), 'logZ_err': 0.15,
                                                                'hours': round(2 + i * 0.4, 1)}))
             _write(os.path.join(d, 'DONE'), '')
+        if st == 'pause':
+            _write(os.path.join(d, 'STOPPED'), 'Paused to free cores for the medium runs; checkpoint kept.\n')
         if st == 'run':
             jobs.append({'job_id': str(81000 + i), 'name': name, 'state': 'running', 'queue': 'normal',
                          'host': 'node%02d' % (3 + i), 'slots': 8, 'submitted': _t(9 + i), 'started': _t(6 + i),

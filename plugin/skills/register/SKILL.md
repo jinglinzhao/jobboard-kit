@@ -17,6 +17,8 @@ status is stale misleads. Keep both true.
 |---|---|
 | you submit a batch of jobs | a new item: `kind` `test` or `run`, `status` `running`, `jobs_prefix` = the batch's job-name prefix (give every batch its own), `question`, `parents` (what it builds on), `folder`, `session` |
 | it finishes, is taken up, or is dropped | update the item: `status` (`done`, `adopted`, `parked`, `dropped`), `end`, `outcome`, `impact`, `used_in`, `impact_note` |
+| you stop or pause fits on purpose | update the item (`parked` or `dropped`, `outcome` = why), and if its project names a `stopped` file in `[projects.fits]`, write that file in each stopped fit's folder with one line on why |
+| you start a new run of a test (new settings, redo folder, new job prefix) | a new item for the new run (`parents` = the old run), and a new `[[projects]]` entry above the old one so its fits get their own tab |
 | you commit a code change, or the user decides something later work depends on | a `code` or `decision` item |
 | you leave the user a choice, an approval or a question that changes what happens next, or take on a task you will not finish this turn | a `discussion` with `status` `waiting for you` (or `ongoing`), `raised_by`, `parents` = the test it is about, `evidence` = a short quote with its date |
 | the user answers, or it is done or dropped | update the discussion: `adopted`, `not adopted` or `cancelled`, plus `outcome` and `updated` |

@@ -22,6 +22,7 @@ folder = "~/work/scan"
   results = "SAMPLED"             # optional: work done, results still being written
   log = "run.log"                 # the log whose tail gives progress
   started = "run.log"             # optional: exists once the fit has started (default: the log)
+  stopped = "STOPPED"             # optional: written when you stop a fit on purpose; its text is the reason
   progress = 'it (?P<done>\d+)/(?P<total>\d+) .*logZ=(?P<value>[-0-9.]+)'
   value_label = "log Z"           # what `value` in the progress line is
   result_file = "result.json"
@@ -40,11 +41,26 @@ folder = "~/work/scan"
 | results being written | the `results` file exists and the job is still alive |
 | running | its job (by `job` name) runs |
 | waiting | its job waits in the queue |
+| stopped on purpose | the `stopped` file exists and its job is gone (no `done` file) |
 | stopped without result | it started (the `started` file or log exists), but has no job and no `done` file |
 | not submitted | none of these |
 
 A fit that "stopped without result" is what the refresh report and the board flag: usually a time limit, a
-node failure or a crash.
+node failure or a crash. When you (or Claude) stop or pause fits on purpose, write the `stopped` file in each
+fit folder with one line on why ("paused to free cores; checkpoint kept"): the tile still shows as stopped, its
+details say "Stopped on purpose" with that reason, and the refresh report counts it apart from the crashes.
+Delete the file when the fit is resubmitted.
+
+## New runs, more than one project
+
+A job belongs to the first project (in `jobboard.toml` order) whose `job_prefix` it starts with, so list a
+longer prefix (`scan2_`) before a shorter one (`scan`). Each project with fits gets its own tab on the page, in
+the same order, and the first tab is the one shown when the page opens.
+
+When a test is run again with different settings (a new limit, a redo folder, a new job prefix), give the new
+run its own `[[projects]]` entry, listed first, instead of widening the old one: its tiles and counts then stay
+apart from the old run's, and the old run's name can say it was stopped or replaced. Jobs that no project
+matches show up as "New jobs: <prefix>…" cards, and the refresh report names them.
 
 ## The progress regex
 

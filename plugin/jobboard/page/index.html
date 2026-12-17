@@ -401,7 +401,7 @@
       <span><i class="jb-sw" data-state="results"></i>Results being written</span>
       <span><i class="jb-sw" data-state="running"></i>Running (bar: progress; number: share done, or hours so far)</span>
       <span><i class="jb-sw" data-state="waiting"></i>Waiting or not submitted</span>
-      <span><i class="jb-sw" data-state="stopped"></i>Stopped without result</span>
+      <span><i class="jb-sw" data-state="stopped"></i>Stopped: on purpose (reason in its details) or without result</span>
     </div>
     <div class="jb-mapwrap" id="fitmap" data-draw="fitmap" data-source="fits"></div>
     <p class="jb-note" id="fit-hint">Point at a tile for its job, host, progress and result. Click a tile to keep its details open beside it, with the folder of its results.</p>
@@ -449,7 +449,7 @@
         <tbody data-draw="jobrows"></tbody>
       </table>
     </div>
-    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. The bar shows it out of 100 %; values under 75 %, a common target on shared clusters, are marked in amber. Jobs that ran for less than ten minutes show none. Jobs are listed from oldest to newest, by when they were submitted.</p>
+    <p class="jb-note">CPU efficiency is the CPU time a job has used divided by its run time times its cores, so 100 % means every core was busy all the time. The bar shows it out of 100 %; values under 75 %, a common target on shared clusters, are marked in amber. Jobs that ran for less than ten minutes show none. Jobs are listed by how long they have been running, longest first; waiting jobs follow, longest wait first.</p>
   </section>
 
   <section class="jb-sec" id="sessions" hidden>
@@ -754,6 +754,7 @@
     const k = tileKey(f), out = [];
     let st = STATE_WORDS[k];
     if (f.state === 'not submitted') st = 'Not submitted yet';
+    else if (k === 'stopped' && f.stop_reason != null) st = 'Stopped on purpose';
     else if (f.phase && f.state === 'running' && f.phase !== 'running') st += ': ' + f.phase;
     if (f.progress != null && (k === 'running' || k === 'stopped')) st += ', ' + Math.floor(100 * f.progress) + ' % done';
     out.push(['State', st]);
@@ -762,6 +763,8 @@
     if (f.submitted && !f.started) out.push(['Submitted', fmtTime(f.submitted)]);
     if (f.started) out.push(['Started', fmtTime(f.started)]);
     if (f.hours_running != null) out.push(['Running for', f.hours_running + ' h']);
+    if (f.cpu_hours != null) out.push(['CPU hours', String(f.cpu_hours)]);
+    if (f.stop_reason) out.push(['Why stopped', f.stop_reason]);
     if (f.value_now != null && f.result == null) out.push([(f.value_label || 'Value') + ' so far', fmtVal(f.value_now)]);
     if (f.result != null) out.push([f.result_label || 'Result', fmtVal(f.result)]);
     for (const [kk, v] of f.values || []) out.push([kk, String(v)]);
@@ -803,7 +806,7 @@
         const k = tileKey(f);
         const b = document.createElement('button'); b.type = 'button'; b.className = 'jb-tile';
         b.setAttribute('aria-pressed', window.jbSel === f.fit ? 'true' : 'false');
-        b.setAttribute('aria-label', f.fit + ': ' + STATE_WORDS[k]);
+        b.setAttribute('aria-label', f.fit + ': ' + (k === 'stopped' && f.stop_reason != null ? 'Stopped on purpose' : STATE_WORDS[k]));
         const color = STATE_COLOR[k]();
         if (k === 'finished') { b.style.background = 'color-mix(in srgb, ' + color + ' 28%, var(--color-bg))'; b.style.borderColor = color; }
         else if (k === 'results') { b.style.background = 'color-mix(in srgb, ' + color + ' 22%, var(--color-bg))'; b.style.borderColor = color; }
@@ -931,7 +934,8 @@
     const pSel = document.getElementById('jobproj'), sSel = document.getElementById('jobstate');
     const p = pSel ? pSel.value : '', s = sSel ? sSel.value : '';
     const rows = J.data.filter((j) => (!p || j.project === p) && (!s || j.state === s))
-      .sort((a, b) => (submitAt(a) - submitAt(b)) || String(a.job_id).localeCompare(String(b.job_id), undefined, {numeric: true}));
+      .sort((a, b) => d3.descending(a.hours_running ?? -1, b.hours_running ?? -1) || d3.descending(a.hours_waiting ?? -1, b.hours_waiting ?? -1)
+        || String(a.job_id).localeCompare(String(b.job_id), undefined, {numeric: true}));
     el.replaceChildren();
     for (const j of rows) {
       const tr = document.createElement('tr');
@@ -967,8 +971,6 @@
     if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = 'No jobs match.'; tr.append(td); el.append(tr); }
   });
   const EFF_TARGET = 75;   // a common CPU efficiency target on shared clusters, in %
-  // oldest first, by submission time; a job with no submission time goes last
-  function submitAt(j) { const t = Date.parse(j.submitted || ''); return isNaN(t) ? Number.MAX_SAFE_INTEGER : t; }
   function swatchPill(pill, state) {
     const c = state === 'running' ? C()[0] : 'var(--cds-chart-muted)';
     pill.style.borderColor = c;
